@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Agent 2026 - Nhân sự số tự động hóa 100% quy trình doanh nghiệp</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        dark: {
+                            900: '#0a0f1d',
+                            800: '#111827',
+                            700: '#1f2937',
+                        },
+                        neon: {
+                            cyan: '#06b6d4',
+                            blue: '#3b82f6',
+                            purple: '#8b5cf6',
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .glow-effect {
+            box-shadow: 0 0 50px -10px rgba(6, 182, 212, 0.15);
+        }
+        .glow-button {
+            box-shadow: 0 0 25px rgba(6, 182, 212, 0.4);
+        }
+        .glow-button:hover {
+            box-shadow: 0 0 35px rgba(6, 182, 212, 0.7);
+        }
+        .glass-card {
+            background: rgba(17, 24, 39, 0.7);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #38bdf8 0%, #818cf8 50%, #c084fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body class="bg-dark-900 text-gray-100 antialiased selection:bg-cyan-500 selection:text-white">
+
+    <!-- Header / Navbar -->
+    <header class="fixed top-0 left-0 right-0 z-50 glass-card border-b border-gray-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-indigo-600 flex items-center justify-center glow-button">
+                    <i class="fa-solid fa-brain text-white text-xl"></i>
+                </div>
+                <span class="text-xl font-extrabold tracking-tight text-white">AI AGENT <span class="gradient-text">2026</span></span>
+            </div>
+            
+            <nav class="hidden md:flex items-center space-x-8 text-sm font-medium text-gray-300">
+                <a href="#features" class="hover:text-cyan-400 transition">Tính năng</a>
+                <a href="#multi-agent" class="hover:text-cyan-400 transition">Hệ thống Multi-Agent</a>
+                <a href="#video-script" class="hover:text-cyan-400 transition">Kịch bản 60s</a>
+                <a href="#case-study" class="hover:text-cyan-400 transition">Hiệu quả thực tế</a>
+            </nav>
+
+            <div class="flex items-center space-x-4">
+                <a href="#register" class="hidden sm:inline-flex items-center justify-center px-5 py-2.5 rounded-xl font-semibold text-sm text-white bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 transition-all duration-300 glow-button">
+                    Nhận Demo Miễn Phí
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="relative pt-32 pb-20 md:pt-44 md:pb-32 overflow-hidden">
+        <!-- Background Glow Elements -->
+        <div class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-cyan-500/10 rounded-full blur-[120px] pointer-events-none"></div>
+        <div class="absolute top-1/3 right-10 w-[400px] h-[400px] bg-purple-500/10 rounded-full blur-[100px] pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center max-w-4xl mx-auto">
+                <div class="inline-flex items-center space-x-2 px-4 py-2 rounded-full glass-card text-cyan-400 text-xs sm:text-sm font-semibold mb-6 border border-cyan-500/30 animate-pulse-slow">
+                    <i class="fa-solid fa-sparkles"></i>
+                    <span>Kỷ nguyên AI Agent tự trị (Autonomous Agents)</span>
+                </div>
+                
+                <h1 class="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-white mb-6 leading-tight">
+                    Thuê 'Nhân sự số' - <br class="hidden sm:inline">
+                    <span class="gradient-text">Tự động hóa 100%</span> quy trình doanh nghiệp.
+                </h1>
+                
+                <p class="text-lg sm:text-xl text-gray-400 mb-10 max-w-2xl mx-auto font-normal">
+                    Chuyển dịch từ chatbot thụ động sang hệ thống đa tác nhân (Multi-Agent). Tự động lập kế hoạch, phối hợp phòng ban và tối ưu 70% chi phí vận hành từ hôm nay.
+                </p>
+
+                <!-- Quick Registration Form -->
+                <div id="register" class="glass-card p-4 sm:p-6 rounded-2xl max-w-2xl mx-auto glow-effect border border-cyan-500/20">
+                    <form id="demoForm" class="flex flex-col sm:flex-row gap-3">
+                        <div class="flex-1 relative">
+                            <span class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-500">
+                                <i class="fa-regular fa-envelope"></i>
+                            </span>
+                            <input type="email" required placeholder="Nhập Email doanh nghiệp..." class="w-full pl-11 pr-4 py-3.5 bg-dark-800/90 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-cyan-500 transition text-sm">
+                        </div>
+                        <div class="flex-1 relative">
+                            <span class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-500">
+                                <i class="fa-solid fa-phone"></i>
+                            </span>
+                            <input type="tel" required placeholder="Số điện thoại liên hệ..." class="w-full pl-11 pr-4 py-3.5 bg-dark-800/90 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-cyan-500 transition text-sm">
+                        </div>
+                        <button type="submit" class="px-8 py-3.5 rounded-xl font-bold text-white bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 transition-all duration-300 glow-button whitespace-nowrap text-sm cursor-pointer">
+                            Nhận Demo Miễn Phí
+                        </button>
+                    </form>
+                    <p class="text-xs text-gray-500 mt-3 text-center"><i class="fa-solid fa-shield-halved text-cyan-400 mr-1"></i> Bảo mật cấp độ doanh nghiệp. Không cần thẻ tín dụng.</p>
+                </div>
+            </div>
+
+            <!-- Hero Image / Dashboard Preview -->
+            <div class="mt-16 relative max-w-5xl mx-auto">
+                <div class="absolute -inset-1 bg-gradient-to-r from-cyan-500 to-purple-600 rounded-2xl blur-xl opacity-30 animate-pulse-slow"></div>
+                <div class="relative glass-card rounded-2xl p-4 sm:p-6 border border-gray-700">
+                    <div class="flex items-center justify-between pb-4 mb-4 border-b border-gray-800">
+                        <div class="flex items-center space-x-2">
+                            <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                            <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                            <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                            <span class="text-xs text-gray-400 ml-2 font-mono">agent-command-center.v2026.ai</span>
+                        </div>
+                        <div class="flex items-center space-x-2 text-xs text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                            <span>Systems Active (Multi-Agent Running)</span>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-dark-800/60 p-4 rounded-xl border border-gray-800">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-xs text-gray-400 font-medium">Marketing Agent</span>
+                                <i class="fa-solid fa-bullhorn text-cyan-400"></i>
+                            </div>
+                            <p class="text-sm font-semibold text-white">Đang tự động chạy 14 chiến dịch A/B Testing</p>
+                            <div class="mt-3 text-xs text-emerald-400 flex items-center"><i class="fa-solid fa-arrow-trend-up mr-1"></i> +45% Leads hôm nay</div>
+                        </div>
+                        <div class="bg-dark-800/60 p-4 rounded-xl border border-gray-800">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-xs text-gray-400 font-medium">Sales Closer Agent</span>
+                                <i class="fa-solid fa-handshake text-purple-400"></i>
+                            </div>
+                            <p class="text-sm font-semibold text-white">Đã chốt 32 đơn hàng tự động qua chat/email</p>
+                            <div class="mt-3 text-xs text-emerald-400 flex items-center"><i class="fa-solid fa-arrow-trend-up mr-1"></i> 99.8% độ chính xác</div>
+                        </div>
+                        <div class="bg-dark-800/60 p-4 rounded-xl border border-gray-800">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-xs text-gray-400 font-medium">Finance Agent</span>
+                                <i class="fa-solid fa-file-invoice-dollar text-blue-400"></i>
+                            </div>
+                            <p class="text-sm font-semibold text-white">Hoàn tất báo cáo tài chính & đối soát tự động</p>
+                            <div class="mt-3 text-xs text-emerald-400 flex items-center"><i class="fa-solid fa-clock mr-1"></i> Tiết kiệm 8h/ngày</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section (Insights & Solutions) -->
+    <section id="features" class="py-24 relative bg-dark-800/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-white mb-4">
+                    Giải pháp <span class="gradient-text">Agent-as-a-Service</span> toàn diện
+                </h2>
+                <p class="text-gray-400">Không đơn thuần là công cụ hỗ trợ, AI Agent 2026 tự động hóa toàn bộ vòng đời vận hành doanh nghiệp.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Feature 1 -->
+                <div class="glass-card p-8 rounded-2xl border border-gray-800 hover:border-cyan-500/50 transition duration-300 group">
+                    <div class="w-14 h-14 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400 text-2xl mb-6 group-hover:scale-110 transition duration-300">
+                        <i class="fa-solid fa-network-wired"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">Hệ thống Multi-Agent</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        Các AI Agent chuyên biệt (Marketing, Sales, Kế toán) tự động giao tiếp, phân chia tác vụ và phối hợp mượt mà như một phòng ban thực thụ mà không cần con người điều phối.
+                    </p>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="glass-card p-8 rounded-2xl border border-gray-800 hover:border-purple-500/50 transition duration-300 group">
+                    <div class="w-14 h-14 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 text-2xl mb-6 group-hover:scale-110 transition duration-300">
+                        <i class="fa-solid fa-shield-cat"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">Enterprise Guardrails</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        Xây dựng sự tin tưởng tuyệt đối với cơ chế kiểm soát an toàn, minh bạch dữ liệu 100%, tự phát hiện lỗi và tự sửa chữa khi thực thi các nhiệm vụ phức tạp.
+                    </p>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="glass-card p-8 rounded-2xl border border-gray-800 hover:border-blue-500/50 transition duration-300 group">
+                    <div class="w-14 h-14 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 text-2xl mb-6 group-hover:scale-110 transition duration-300">
+                        <i class="fa-solid fa-chart-pie"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">Mua Kết Quả - Không Mua SaaS</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        Chấm dứt việc nhân viên phải thao tác trên hàng loạt phần mềm phức tạp. Khách hàng giờ đây nhận trực tiếp "kết quả kinh doanh" được tạo ra hoàn toàn tự động.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Multi-Agent Interactive Section -->
+    <section id="multi-agent" class="py-24 relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div>
+                    <span class="text-cyan-400 text-sm font-semibold tracking-wider uppercase mb-2 block">Insight #1: Đột phá năng suất</span>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-white mb-6">
+                        Sức mạnh từ <span class="gradient-text">Multi-Agent System</span>
+                    </h2>
+                    <p class="text-gray-400 mb-6 leading-relaxed">
+                        Thay vì một mô hình đơn lẻ ôm đồm mọi việc, hệ thống 2026 chia nhỏ bài toán thành các chuyên gia AI độc lập. Chúng tự động bàn thảo, chuyển giao dữ liệu và hoàn thành tiến trình công việc với tốc độ chớp nhoáng.
+                    </p>
+                    <ul class="space-y-4 text-gray-300">
+                        <li class="flex items-start space-x-3">
+                            <i class="fa-solid fa-circle-check text-cyan-400 mt-1"></i>
+                            <span><strong>Tự động hóa đầu-cuối:</strong> Từ khâu nghiên cứu thị trường đến xuất hóa đơn tài chính.</span>
+                        </li>
+                        <li class="flex items-start space-x-3">
+                            <i class="fa-solid fa-circle-check text-cyan-400 mt-1"></i>
+                            <span><strong>Giảm 70% chi phí:</strong> Cắt giảm hoàn toàn các tác vụ lặp đi lặp lại của nhân sự thông thường.</span>
+                        </li>
+                        <li class="flex items-start space-x-3">
+                            <i class="fa-solid fa-circle-check text-cyan-400 mt-1"></i>
+                            <span><strong>Hoạt động 24/7/365:</strong> Không nghỉ lễ, không downtime, tối ưu hiệu suất liên tục.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="glass-card p-6 rounded-3xl border border-gray-700 relative">
+                    <div class="absolute -top-4 -right-4 bg-gradient-to-r from-cyan-500 to-indigo-600 text-xs text-white px-3 py-1.5 rounded-full font-bold shadow-lg">
+                        Mô phỏng thời gian thực
+                    </div>
+                    <div class="space-y-4">
+                        <div class="bg-dark-900/80 p-4 rounded-xl border border-gray-800 flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 rounded-lg bg-cyan-500/20 flex items-center justify-center text-cyan-400">
+                                    <i class="fa-solid fa-user-tie"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-sm font-bold text-white">CEO Agent (Orchestrator)</h4>
+                                    <p class="text-xs text-gray-400">Phân tích mục tiêu Q3 và giao nhiệm vụ</p>
+                                </div>
+                            </div>
+                            <span class="text-xs text-emerald-400 font-mono">Đã xong</span>
+                        </div>
+                        <div class="flex justify-center"><i class="fa-solid fa-arrow-down text-cyan-400 animate-bounce"></i></div>
+                        <div class="bg-dark-900/80 p-4 rounded-xl border border-gray-800 flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 rounded-lg bg-purple-500/20 flex items-center justify-center text-purple-400">
+                                    <i class="fa-solid fa-bullhorn"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-sm font-bold text-white">Marketing & Sales Agent</h4>
+                                    <p class="text-xs text-gray-400">Tạo content, lên lịch post & nuôi dưỡng lead</p>
+                                </div>
+                            </div>
+                            <span class="text-xs text-cyan-400 font-mono animate-pulse">Đang thực thi...</span>
+                        </div>
+                        <div class="flex justify-center"><i class="fa-solid fa-arrow-down text-cyan-400 animate-bounce"></i></div>
+                        <div class="bg-dark-900/80 p-4 rounded-xl border border-gray-800 flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 rounded-lg bg-blue-500/20 flex items-center justify-center text-blue-400">
+                                    <i class="fa-solid fa-calculator"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-sm font-bold text-white">Accounting Agent</h4>
+                                    <p class="text-xs text-gray-400">Hạch toán doanh thu và báo cáo lãi/lỗ</p>
+                                </div>
+                            </div>
+                            <span class="text-xs text-gray-500 font-mono">Chờ kích hoạt</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Video Script Section (60s Video Showcase) -->
+    <section id="video-script" class="py-24 bg-dark-800/50 border-t border-b border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <span class="text-cyan-400 text-sm font-semibold tracking-wider uppercase mb-2 block">Kịch bản truyền thông</span>
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-white mb-4">
+                    Video 60s: <span class="gradient-text">"Nhân viên vô hình, hiệu suất thực tế"</span>
+                </h2>
+                <p class="text-gray-400">Khám phá cách chúng tôi kể câu chuyện về cuộc cách mạng AI Agent trên các nền tảng số.</p>
+            </div>
+
+            <!-- Script timeline grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Scene 1 -->
+                <div class="glass-card p-6 rounded-2xl border border-gray-800 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-xs font-bold px-3 py-1 rounded-full bg-red-500/10 text-red-400 border border-red-500/20">0 - 10s (Hook)</span>
+                            <i class="fa-solid fa-film text-gray-500"></i>
+                        </div>
+                        <h4 class="text-white font-bold text-base mb-2">Thực trạng quá tải</h4>
+                        <p class="text-xs text-gray-400 mb-4 italic">"Cinematic shot of a stressed CEO holding his head..."</p>
+                    </div>
+                    <div class="bg-dark-900 p-3 rounded-xl border border-gray-800/80">
+                        <span class="text-[10px] text-cyan-400 font-semibold block mb-1">VOICEOVER:</span>
+                        <p class="text-xs text-gray-300">"Năm 2026 rồi, bạn vẫn đang tự tay làm mọi việc hay sao?"</p>
+                    </div>
+                </div>
+
+                <!-- Scene 2 -->
+                <div class="glass-card p-6 rounded-2xl border border-gray-800 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-xs font-bold px-3 py-1 rounded-full bg-yellow-500/10 text-yellow-400 border border-yellow-500/20">10 - 30s (Problem)</span>
+                            <i class="fa-solid fa-film text-gray-500"></i>
+                        </div>
+                        <h4 class="text-white font-bold text-base mb-2">Giải pháp AI Agent</h4>
+                        <p class="text-xs text-gray-400 mb-4 italic">"Futuristic holographic interface showing AI agents collaborating..."</p>
+                    </div>
+                    <div class="bg-dark-900 p-3 rounded-xl border border-gray-800/80">
+                        <span class="text-[10px] text-cyan-400 font-semibold block mb-1">VOICEOVER:</span>
+                        <p class="text-xs text-gray-300">"Gặp gỡ AI Agent - thế hệ tự động hóa toàn diện. Tự lập chiến dịch, chốt đơn 24/7."</p>
+                    </div>
+                </div>
+
+                <!-- Scene 3 -->
+                <div class="glass-card p-6 rounded-2xl border border-gray-800 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">30 - 50s (Proof)</span>
+                            <i class="fa-solid fa-film text-gray-500"></i>
+                        </div>
+                        <h4 class="text-white font-bold text-base mb-2">Tăng trưởng 300%</h4>
+                        <p class="text-xs text-gray-400 mb-4 italic">"Close-up of a high-tech dashboard showing exponential growth..."</p>
+                    </div>
+                    <div class="bg-dark-900 p-3 rounded-xl border border-gray-800/80">
+                        <span class="text-[10px] text-cyan-400 font-semibold block mb-1">VOICEOVER:</span>
+                        <p class="text-xs text-gray-300">"Hệ thống đa tác nhân phối hợp nhịp nhàng, tiết kiệm 70% thời gian vận hành."</p>
+                    </div>
+                </div>
+
+                <!-- Scene 4 -->
+                <div class="glass-card p-6 rounded-2xl border border-gray-800 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-xs font-bold px-3 py-1 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">50 - 60s (CTA)</span>
+                            <i class="fa-solid fa-film text-gray-500"></i>
+                        </div>
+                        <h4 class="text-white font-bold text-base mb-2">Hành động ngay</h4>
+                        <p class="text-xs text-gray-400 mb-4 italic">"Sleek tech product reveal on a dark reflective surface..."</p>
+                    </div>
+                    <div class="bg-dark-900 p-3 rounded-xl border border-gray-800/80">
+                        <span class="text-[10px] text-cyan-400 font-semibold block mb-1">VOICEOVER:</span>
+                        <p class="text-xs text-gray-300">"Đừng để đối thủ bỏ xa. Đăng ký trải nghiệm AI Agent ngay hôm nay!"</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Social Proof / Case Study Section -->
+    <section id="case-study" class="py-24 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <span class="text-cyan-400 text-sm font-semibold tracking-wider uppercase mb-2 block">Social Proof</span>
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-white mb-4">
+                    Doanh nghiệp đã <span class="gradient-text">thành công rực rỡ</span>
+                </h2>
+                <p class="text-gray-400">Lắng nghe câu chuyện từ các CEO tiên phong ứng dụng AI Agent vào mô hình vận hành.</p>
+            </div>
+
+            <div class="glass-card p-8 sm:p-12 rounded-3xl border border-cyan-500/30 max-w-4xl mx-auto glow-effect relative overflow-hidden">
+                <div class="absolute top-0 right-0 p-8 text-cyan-500/10 text-9{-8} font-serif pointer-events-none">
+                    <i class="fa-solid fa-quote-right"></i>
+                </div>
+                <div class="flex flex-col md:flex-row items-center gap-8 relative z-10">
+                    <div class="w-24 h-24 sm:w-32 sm:h-32 rounded-2xl bg-gradient-to-tr from-cyan-500 to-indigo-600 flex items-center justify-center text-white text-4xl font-extrabold shadow-xl shrink-0">
+                        X
+                    </div>
+                    <div>
+                        <div class="flex items-center space-x-1 text-yellow-400 mb-3 text-sm">
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                        </div>
+                        <blockquote class="text-lg sm:text-xl text-gray-200 font-medium mb-6 italic leading-relaxed">
+                            "Nhờ triển khai hệ thống Multi-Agent của AI Agent 2026, doanh nghiệp chúng tôi đã tiết kiệm được hơn <span class="text-cyan-400 font-bold">500 triệu đồng mỗi tháng</span> chi phí nhân sự vận hành thủ công. Năng suất đội ngũ tăng gấp 3 lần chỉ sau 30 ngày."
+                        </blockquote>
+                        <div>
+                            <div class="text-white font-bold text-base">Nguyễn Hoàng Nam</div>
+                            <div class="text-xs text-gray-400">CEO & Founder - TechScale E-Commerce Group</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer CTA Section -->
+    <section class="py-20 relative bg-gradient-to-b from-dark-900 to-dark-800 border-t border-gray-800">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+            <div class="inline-flex items-center space-x-2 px-4 py-1.5 rounded-full bg-amber-500/10 text-amber-400 text-xs font-semibold mb-6 border border-amber-500/30">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <span>Số lượng tài khoản trải nghiệm giới hạn trong tháng này</span>
+            </div>
+            
+            <h2 class="text-3xl sm:text-5xl font-extrabold text-white mb-6">
+                Sẵn sàng dẫn đầu kỷ nguyên <span class="gradient-text">AI Agent 2026?</span>
+            </h2>
+            
+            <p class="text-gray-400 max-w-xl mx-auto mb-10 text-base">
+                Để lại thông tin để nhận quyền truy cập sớm vào hệ thống Nhân sự số tự động hóa hoàn toàn cho doanh nghiệp của bạn.
+            </p>
+
+            <div class="glass-card p-6 rounded-2xl max-w-xl mx-auto border border-cyan-500/20">
+                <form id="footerForm" class="flex flex-col sm:flex-row gap-3">
+                    <input type="email" required placeholder="Email doanh nghiệp của bạn..." class="flex-1 px-4 py-3.5 bg-dark-800 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-cyan-500 transition text-sm">
+                    <button type="submit" class="px-8 py-3.5 rounded-xl font-bold text-white bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 transition-all duration-300 glow-button whitespace-nowrap text-sm cursor-pointer">
+                        Đăng Ký Ngay
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-10 bg-dark-900 border-t border-gray-900 text-gray-500 text-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center space-x-2">
+                <div class="w-6 h-6 rounded-lg bg-cyan-500 flex items-center justify-center text-white text-xs">
+                    <i class="fa-solid fa-brain"></i>
+                </div>
+                <span class="text-gray-300 font-bold">AI Agent 2026 Strategy</span>
+            </div>
+            <div>
+                &copy; 2026 AI Agent Enterprise Solutions. Bản quyền được bảo lưu.
+            </div>
+            <div class="flex space-x-6 text-gray-400">
+                <a href="#" class="hover:text-cyan-400 transition">Chính sách bảo mật</a>
+                <a href="#" class="hover:text-cyan-400 transition">Điều khoản dịch vụ</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Simple JS Toast / Feedback notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 glass-card bg-emerald-950/90 border border-emerald-500/50 text-emerald-200 px-6 py-4 rounded-xl shadow-2xl flex items-center space-x-3">
+        <i class="fa-solid fa-circle-check text-emerald-400 text-xl"></i>
+        <div>
+            <div class="font-bold text-sm">Đăng ký thành công!</div>
+            <div class="text-xs text-emerald-300">Chúng tôi sẽ liên hệ gửi bản Demo trong vài phút tới.</div>
+        </div>
+    </div>
+
+    <script>
+        // Handle form submissions smoothly
+        const handleFormSubmit = (e) => {
+            e.preventDefault();
+            const toast = document.getElementById('toast');
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 4000);
+            e.target.reset();
+        };
+
+        document.getElementById('demoForm').addEventListener('submit', handleFormSubmit);
+        document.getElementById('footerForm').addEventListener('submit', handleFormSubmit);
+    </script>
+</body>
+</html>

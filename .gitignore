@@ -1,0 +1,22 @@
+# Environment variables
+.env
+**/.env
+*.env.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Node / Frontend
+node_modules/
+dist/
+dist-ssr/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
