@@ -1,32 +1,43 @@
-from typing import TypedDict, Dict, List, Optional, Any
+from typing import Any, Dict, List, Optional, TypedDict
 from pydantic import BaseModel
 
+
 class AgentStateUI(BaseModel):
-    zone: str                       # CEO_OFFICE, RND_LAB, DEV_STUDIO, MEDIA_STUDIO
-    status: str                     # IDLE, WORKING, MOVING, WAITING_APPROVAL
-    current_model: str              # Model đang sử dụng (để tối ưu chi phí)
-    context_tokens: int             # Số token đang nạp trong đầu Agent này
-    max_context_limit: int = 16000  # Ngưỡng cảnh báo phình ngữ cảnh
+    zone: str                        # CEO_OFFICE, RND_LAB, DEV_STUDIO, MEDIA_STUDIO
+    target_zone: Optional[str] = None
+    status: str                      # IDLE, WORKING, MOVING, WAITING_APPROVAL
+    current_model: str
+    thinking_level: str = "LOW"      # MINIMAL, LOW, MEDIUM, HIGH
+    context_tokens: int
+    max_context_limit: int = 16000
     current_task: str
-    active_artifacts: List[str]     # Các file đang mở trên bàn làm việc
+    active_artifacts: List[str]
+
 
 class OfficeState(TypedDict):
-    # Prompt gốc từ Giám đốc (Bạn)
+    # Unique mission identifier for isolated artifact storage
+    mission_id: str
+
+    # Original directive from user
     user_prompt: str
-    
-    # Kho lưu trữ hồ sơ đã chốt (Artifacts) - Chỉ lưu đường dẫn hoặc nội dung đã tóm tắt
-    artifacts: Dict[str, str] 
-    
-    # Ngữ cảnh cục bộ của từng phòng (Tự động dọn dẹp khi chuyển giao)
+
+    # Dynamic department pipeline chosen by CEO router
+    pipeline: List[str]
+
+    # Approved artifact store (compact summaries or generated outputs)
+    artifacts: Dict[str, str]
+
+    # Per-department isolated scratchpads (cleared on handoff)
     rnd_scratchpad: List[str]
     dev_scratchpad: List[str]
     media_scratchpad: List[str]
-    
-    # Dữ liệu đồng bộ trực tiếp lên giao diện 3D
+
+    # Live state synced to 3D frontend
     ui_agents: Dict[str, Dict[str, Any]]
     total_tokens_used: int
     estimated_cost_usd: float
-    
-    # Cờ kiểm soát Human-in-the-loop (Tạm dừng chờ bạn duyệt)
+
+    # Human-in-the-loop approval gate
     pending_approval: Optional[Dict[str, Any]]
     is_approved: bool
+    is_mission_complete: bool

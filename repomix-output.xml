@@ -1,0 +1,2395 @@
+This file is a merged representation of a subset of the codebase, containing files not matching ignore patterns, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of a subset of the repository's contents that is considered the most important context.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching these patterns are excluded: node_modules, dist, .next, .venv, __pycache__, .git, .env, *.lock
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+backend/
+  artifacts/
+    index.html
+    market_brief.md
+    project_plan.json
+    storyboard.json
+  agents.py
+  check_models.py
+  main.py
+  orchestrator.py
+  state.py
+frontend/
+  public/
+    favicon.svg
+    icons.svg
+  src/
+    assets/
+      hero.png
+      react.svg
+      vite.svg
+    components/
+      layout/
+        AgentSidebar.tsx
+        CommandBar.tsx
+        TopHeader.tsx
+      modals/
+        ApprovalModal.tsx
+        XRayPanel.tsx
+      scene3d/
+        AgentAvatar.tsx
+        DepartmentRoom.tsx
+        OfficeScene.tsx
+        WallMonitor.tsx
+    hooks/
+      useOfficeSocket.ts
+    types/
+      office.ts
+    App.css
+    App.tsx
+    index.css
+    main.tsx
+  .gitignore
+  eslint.config.js
+  index.html
+  package.json
+  README.md
+  tsconfig.app.json
+  tsconfig.json
+  tsconfig.node.json
+  vite.config.ts
+.gitignore
+requirements.txt
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path="backend/artifacts/index.html">
+<!DOCTYPE html>
+<html lang="vi" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Agent 2026 - Nhân sự số tự động hóa 100% quy trình doanh nghiệp</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        dark: {
+                            900: '#0a0f1d',
+                            800: '#111827',
+                            700: '#1f2937',
+                        },
+                        neon: {
+                            cyan: '#06b6d4',
+                            blue: '#3b82f6',
+                            purple: '#8b5cf6',
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .glow-effect {
+            box-shadow: 0 0 50px -10px rgba(6, 182, 212, 0.15);
+        }
+        .glow-button {
+            box-shadow: 0 0 25px rgba(6, 182, 212, 0.4);
+        }
+        .glow-button:hover {
+            box-shadow: 0 0 35px rgba(6, 182, 212, 0.7);
+        }
+        .glass-card {
+            background: rgba(17, 24, 39, 0.7);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #38bdf8 0%, #818cf8 50%, #c084fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body class="bg-dark-900 text-gray-100 antialiased selection:bg-cyan-500 selection:text-white">
+
+    <!-- Header / Navbar -->
+    <header class="fixed top-0 left-0 right-0 z-50 glass-card border-b border-gray-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-indigo-600 flex items-center justify-center glow-button">
+                    <i class="fa-solid fa-brain text-white text-xl"></i>
+                </div>
+                <span class="text-xl font-extrabold tracking-tight text-white">AI AGENT <span class="gradient-text">2026</span></span>
+            </div>
+            
+            <nav class="hidden md:flex items-center space-x-8 text-sm font-medium text-gray-300">
+                <a href="#features" class="hover:text-cyan-400 transition">Tính năng</a>
+                <a href="#multi-agent" class="hover:text-cyan-400 transition">Hệ thống Multi-Agent</a>
+                <a href="#video-script" class="hover:text-cyan-400 transition">Kịch bản 60s</a>
+                <a href="#case-study" class="hover:text-cyan-400 transition">Hiệu quả thực tế</a>
+            </nav>
+
+            <div class="flex items-center space-x-4">
+                <a href="#register" class="hidden sm:inline-flex items-center justify-center px-5 py-2.5 rounded-xl font-semibold text-sm text-white bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 transition-all duration-300 glow-button">
+                    Nhận Demo Miễn Phí
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="relative pt-32 pb-20 md:pt-44 md:pb-32 overflow-hidden">
+        <!-- Background Glow Elements -->
+        <div class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-cyan-500/10 rounded-full blur-[120px] pointer-events-none"></div>
+        <div class="absolute top-1/3 right-10 w-[400px] h-[400px] bg-purple-500/10 rounded-full blur-[100px] pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center max-w-4xl mx-auto">
+                <div class="inline-flex items-center space-x-2 px-4 py-2 rounded-full glass-card text-cyan-400 text-xs sm:text-sm font-semibold mb-6 border border-cyan-500/30 animate-pulse-slow">
+                    <i class="fa-solid fa-sparkles"></i>
+                    <span>Kỷ nguyên AI Agent tự trị (Autonomous Agents)</span>
+                </div>
+                
+                <h1 class="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-white mb-6 leading-tight">
+                    Thuê 'Nhân sự số' - <br class="hidden sm:inline">
+                    <span class="gradient-text">Tự động hóa 100%</span> quy trình doanh nghiệp.
+                </h1>
+                
+                <p class="text-lg sm:text-xl text-gray-400 mb-10 max-w-2xl mx-auto font-normal">
+                    Chuyển dịch từ chatbot thụ động sang hệ thống đa tác nhân (Multi-Agent). Tự động lập kế hoạch, phối hợp phòng ban và tối ưu 70% chi phí vận hành từ hôm nay.
+                </p>
+
+                <!-- Quick Registration Form -->
+                <div id="register" class="glass-card p-4 sm:p-6 rounded-2xl max-w-2xl mx-auto glow-effect border border-cyan-500/20">
+                    <form id="demoForm" class="flex flex-col sm:flex-row gap-3">
+                        <div class="flex-1 relative">
+                            <span class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-500">
+                                <i class="fa-regular fa-envelope"></i>
+                            </span>
+                            <input type="email" required placeholder="Nhập Email doanh nghiệp..." class="w-full pl-11 pr-4 py-3.5 bg-dark-800/90 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-cyan-500 transition text-sm">
+                        </div>
+                        <div class="flex-1 relative">
+                            <span class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-500">
+                                <i class="fa-solid fa-phone"></i>
+                            </span>
+                            <input type="tel" required placeholder="Số điện thoại liên hệ..." class="w-full pl-11 pr-4 py-3.5 bg-dark-800/90 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-cyan-500 transition text-sm">
+                        </div>
+                        <button type="submit" class="px-8 py-3.5 rounded-xl font-bold text-white bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 transition-all duration-300 glow-button whitespace-nowrap text-sm cursor-pointer">
+                            Nhận Demo Miễn Phí
+                        </button>
+                    </form>
+                    <p class="text-xs text-gray-500 mt-3 text-center"><i class="fa-solid fa-shield-halved text-cyan-400 mr-1"></i> Bảo mật cấp độ doanh nghiệp. Không cần thẻ tín dụng.</p>
+                </div>
+            </div>
+
+            <!-- Hero Image / Dashboard Preview -->
+            <div class="mt-16 relative max-w-5xl mx-auto">
+                <div class="absolute -inset-1 bg-gradient-to-r from-cyan-500 to-purple-600 rounded-2xl blur-xl opacity-30 animate-pulse-slow"></div>
+                <div class="relative glass-card rounded-2xl p-4 sm:p-6 border border-gray-700">
+                    <div class="flex items-center justify-between pb-4 mb-4 border-b border-gray-800">
+                        <div class="flex items-center space-x-2">
+                            <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                            <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                            <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                            <span class="text-xs text-gray-400 ml-2 font-mono">agent-command-center.v2026.ai</span>
+                        </div>
+                        <div class="flex items-center space-x-2 text-xs text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                            <span>Systems Active (Multi-Agent Running)</span>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-dark-800/60 p-4 rounded-xl border border-gray-800">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-xs text-gray-400 font-medium">Marketing Agent</span>
+                                <i class="fa-solid fa-bullhorn text-cyan-400"></i>
+                            </div>
+                            <p class="text-sm font-semibold text-white">Đang tự động chạy 14 chiến dịch A/B Testing</p>
+                            <div class="mt-3 text-xs text-emerald-400 flex items-center"><i class="fa-solid fa-arrow-trend-up mr-1"></i> +45% Leads hôm nay</div>
+                        </div>
+                        <div class="bg-dark-800/60 p-4 rounded-xl border border-gray-800">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-xs text-gray-400 font-medium">Sales Closer Agent</span>
+                                <i class="fa-solid fa-handshake text-purple-400"></i>
+                            </div>
+                            <p class="text-sm font-semibold text-white">Đã chốt 32 đơn hàng tự động qua chat/email</p>
+                            <div class="mt-3 text-xs text-emerald-400 flex items-center"><i class="fa-solid fa-arrow-trend-up mr-1"></i> 99.8% độ chính xác</div>
+                        </div>
+                        <div class="bg-dark-800/60 p-4 rounded-xl border border-gray-800">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-xs text-gray-400 font-medium">Finance Agent</span>
+                                <i class="fa-solid fa-file-invoice-dollar text-blue-400"></i>
+                            </div>
+                            <p class="text-sm font-semibold text-white">Hoàn tất báo cáo tài chính & đối soát tự động</p>
+                            <div class="mt-3 text-xs text-emerald-400 flex items-center"><i class="fa-solid fa-clock mr-1"></i> Tiết kiệm 8h/ngày</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section (Insights & Solutions) -->
+    <section id="features" class="py-24 relative bg-dark-800/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-white mb-4">
+                    Giải pháp <span class="gradient-text">Agent-as-a-Service</span> toàn diện
+                </h2>
+                <p class="text-gray-400">Không đơn thuần là công cụ hỗ trợ, AI Agent 2026 tự động hóa toàn bộ vòng đời vận hành doanh nghiệp.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Feature 1 -->
+                <div class="glass-card p-8 rounded-2xl border border-gray-800 hover:border-cyan-500/50 transition duration-300 group">
+                    <div class="w-14 h-14 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400 text-2xl mb-6 group-hover:scale-110 transition duration-300">
+                        <i class="fa-solid fa-network-wired"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">Hệ thống Multi-Agent</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        Các AI Agent chuyên biệt (Marketing, Sales, Kế toán) tự động giao tiếp, phân chia tác vụ và phối hợp mượt mà như một phòng ban thực thụ mà không cần con người điều phối.
+                    </p>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="glass-card p-8 rounded-2xl border border-gray-800 hover:border-purple-500/50 transition duration-300 group">
+                    <div class="w-14 h-14 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 text-2xl mb-6 group-hover:scale-110 transition duration-300">
+                        <i class="fa-solid fa-shield-cat"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">Enterprise Guardrails</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        Xây dựng sự tin tưởng tuyệt đối với cơ chế kiểm soát an toàn, minh bạch dữ liệu 100%, tự phát hiện lỗi và tự sửa chữa khi thực thi các nhiệm vụ phức tạp.
+                    </p>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="glass-card p-8 rounded-2xl border border-gray-800 hover:border-blue-500/50 transition duration-300 group">
+                    <div class="w-14 h-14 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400 text-2xl mb-6 group-hover:scale-110 transition duration-300">
+                        <i class="fa-solid fa-chart-pie"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">Mua Kết Quả - Không Mua SaaS</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        Chấm dứt việc nhân viên phải thao tác trên hàng loạt phần mềm phức tạp. Khách hàng giờ đây nhận trực tiếp "kết quả kinh doanh" được tạo ra hoàn toàn tự động.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Multi-Agent Interactive Section -->
+    <section id="multi-agent" class="py-24 relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div>
+                    <span class="text-cyan-400 text-sm font-semibold tracking-wider uppercase mb-2 block">Insight #1: Đột phá năng suất</span>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-white mb-6">
+                        Sức mạnh từ <span class="gradient-text">Multi-Agent System</span>
+                    </h2>
+                    <p class="text-gray-400 mb-6 leading-relaxed">
+                        Thay vì một mô hình đơn lẻ ôm đồm mọi việc, hệ thống 2026 chia nhỏ bài toán thành các chuyên gia AI độc lập. Chúng tự động bàn thảo, chuyển giao dữ liệu và hoàn thành tiến trình công việc với tốc độ chớp nhoáng.
+                    </p>
+                    <ul class="space-y-4 text-gray-300">
+                        <li class="flex items-start space-x-3">
+                            <i class="fa-solid fa-circle-check text-cyan-400 mt-1"></i>
+                            <span><strong>Tự động hóa đầu-cuối:</strong> Từ khâu nghiên cứu thị trường đến xuất hóa đơn tài chính.</span>
+                        </li>
+                        <li class="flex items-start space-x-3">
+                            <i class="fa-solid fa-circle-check text-cyan-400 mt-1"></i>
+                            <span><strong>Giảm 70% chi phí:</strong> Cắt giảm hoàn toàn các tác vụ lặp đi lặp lại của nhân sự thông thường.</span>
+                        </li>
+                        <li class="flex items-start space-x-3">
+                            <i class="fa-solid fa-circle-check text-cyan-400 mt-1"></i>
+                            <span><strong>Hoạt động 24/7/365:</strong> Không nghỉ lễ, không downtime, tối ưu hiệu suất liên tục.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="glass-card p-6 rounded-3xl border border-gray-700 relative">
+                    <div class="absolute -top-4 -right-4 bg-gradient-to-r from-cyan-500 to-indigo-600 text-xs text-white px-3 py-1.5 rounded-full font-bold shadow-lg">
+                        Mô phỏng thời gian thực
+                    </div>
+                    <div class="space-y-4">
+                        <div class="bg-dark-900/80 p-4 rounded-xl border border-gray-800 flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 rounded-lg bg-cyan-500/20 flex items-center justify-center text-cyan-400">
+                                    <i class="fa-solid fa-user-tie"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-sm font-bold text-white">CEO Agent (Orchestrator)</h4>
+                                    <p class="text-xs text-gray-400">Phân tích mục tiêu Q3 và giao nhiệm vụ</p>
+                                </div>
+                            </div>
+                            <span class="text-xs text-emerald-400 font-mono">Đã xong</span>
+                        </div>
+                        <div class="flex justify-center"><i class="fa-solid fa-arrow-down text-cyan-400 animate-bounce"></i></div>
+                        <div class="bg-dark-900/80 p-4 rounded-xl border border-gray-800 flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 rounded-lg bg-purple-500/20 flex items-center justify-center text-purple-400">
+                                    <i class="fa-solid fa-bullhorn"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-sm font-bold text-white">Marketing & Sales Agent</h4>
+                                    <p class="text-xs text-gray-400">Tạo content, lên lịch post & nuôi dưỡng lead</p>
+                                </div>
+                            </div>
+                            <span class="text-xs text-cyan-400 font-mono animate-pulse">Đang thực thi...</span>
+                        </div>
+                        <div class="flex justify-center"><i class="fa-solid fa-arrow-down text-cyan-400 animate-bounce"></i></div>
+                        <div class="bg-dark-900/80 p-4 rounded-xl border border-gray-800 flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 rounded-lg bg-blue-500/20 flex items-center justify-center text-blue-400">
+                                    <i class="fa-solid fa-calculator"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-sm font-bold text-white">Accounting Agent</h4>
+                                    <p class="text-xs text-gray-400">Hạch toán doanh thu và báo cáo lãi/lỗ</p>
+                                </div>
+                            </div>
+                            <span class="text-xs text-gray-500 font-mono">Chờ kích hoạt</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Video Script Section (60s Video Showcase) -->
+    <section id="video-script" class="py-24 bg-dark-800/50 border-t border-b border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <span class="text-cyan-400 text-sm font-semibold tracking-wider uppercase mb-2 block">Kịch bản truyền thông</span>
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-white mb-4">
+                    Video 60s: <span class="gradient-text">"Nhân viên vô hình, hiệu suất thực tế"</span>
+                </h2>
+                <p class="text-gray-400">Khám phá cách chúng tôi kể câu chuyện về cuộc cách mạng AI Agent trên các nền tảng số.</p>
+            </div>
+
+            <!-- Script timeline grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Scene 1 -->
+                <div class="glass-card p-6 rounded-2xl border border-gray-800 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-xs font-bold px-3 py-1 rounded-full bg-red-500/10 text-red-400 border border-red-500/20">0 - 10s (Hook)</span>
+                            <i class="fa-solid fa-film text-gray-500"></i>
+                        </div>
+                        <h4 class="text-white font-bold text-base mb-2">Thực trạng quá tải</h4>
+                        <p class="text-xs text-gray-400 mb-4 italic">"Cinematic shot of a stressed CEO holding his head..."</p>
+                    </div>
+                    <div class="bg-dark-900 p-3 rounded-xl border border-gray-800/80">
+                        <span class="text-[10px] text-cyan-400 font-semibold block mb-1">VOICEOVER:</span>
+                        <p class="text-xs text-gray-300">"Năm 2026 rồi, bạn vẫn đang tự tay làm mọi việc hay sao?"</p>
+                    </div>
+                </div>
+
+                <!-- Scene 2 -->
+                <div class="glass-card p-6 rounded-2xl border border-gray-800 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-xs font-bold px-3 py-1 rounded-full bg-yellow-500/10 text-yellow-400 border border-yellow-500/20">10 - 30s (Problem)</span>
+                            <i class="fa-solid fa-film text-gray-500"></i>
+                        </div>
+                        <h4 class="text-white font-bold text-base mb-2">Giải pháp AI Agent</h4>
+                        <p class="text-xs text-gray-400 mb-4 italic">"Futuristic holographic interface showing AI agents collaborating..."</p>
+                    </div>
+                    <div class="bg-dark-900 p-3 rounded-xl border border-gray-800/80">
+                        <span class="text-[10px] text-cyan-400 font-semibold block mb-1">VOICEOVER:</span>
+                        <p class="text-xs text-gray-300">"Gặp gỡ AI Agent - thế hệ tự động hóa toàn diện. Tự lập chiến dịch, chốt đơn 24/7."</p>
+                    </div>
+                </div>
+
+                <!-- Scene 3 -->
+                <div class="glass-card p-6 rounded-2xl border border-gray-800 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">30 - 50s (Proof)</span>
+                            <i class="fa-solid fa-film text-gray-500"></i>
+                        </div>
+                        <h4 class="text-white font-bold text-base mb-2">Tăng trưởng 300%</h4>
+                        <p class="text-xs text-gray-400 mb-4 italic">"Close-up of a high-tech dashboard showing exponential growth..."</p>
+                    </div>
+                    <div class="bg-dark-900 p-3 rounded-xl border border-gray-800/80">
+                        <span class="text-[10px] text-cyan-400 font-semibold block mb-1">VOICEOVER:</span>
+                        <p class="text-xs text-gray-300">"Hệ thống đa tác nhân phối hợp nhịp nhàng, tiết kiệm 70% thời gian vận hành."</p>
+                    </div>
+                </div>
+
+                <!-- Scene 4 -->
+                <div class="glass-card p-6 rounded-2xl border border-gray-800 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="text-xs font-bold px-3 py-1 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">50 - 60s (CTA)</span>
+                            <i class="fa-solid fa-film text-gray-500"></i>
+                        </div>
+                        <h4 class="text-white font-bold text-base mb-2">Hành động ngay</h4>
+                        <p class="text-xs text-gray-400 mb-4 italic">"Sleek tech product reveal on a dark reflective surface..."</p>
+                    </div>
+                    <div class="bg-dark-900 p-3 rounded-xl border border-gray-800/80">
+                        <span class="text-[10px] text-cyan-400 font-semibold block mb-1">VOICEOVER:</span>
+                        <p class="text-xs text-gray-300">"Đừng để đối thủ bỏ xa. Đăng ký trải nghiệm AI Agent ngay hôm nay!"</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Social Proof / Case Study Section -->
+    <section id="case-study" class="py-24 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <span class="text-cyan-400 text-sm font-semibold tracking-wider uppercase mb-2 block">Social Proof</span>
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-white mb-4">
+                    Doanh nghiệp đã <span class="gradient-text">thành công rực rỡ</span>
+                </h2>
+                <p class="text-gray-400">Lắng nghe câu chuyện từ các CEO tiên phong ứng dụng AI Agent vào mô hình vận hành.</p>
+            </div>
+
+            <div class="glass-card p-8 sm:p-12 rounded-3xl border border-cyan-500/30 max-w-4xl mx-auto glow-effect relative overflow-hidden">
+                <div class="absolute top-0 right-0 p-8 text-cyan-500/10 text-9{-8} font-serif pointer-events-none">
+                    <i class="fa-solid fa-quote-right"></i>
+                </div>
+                <div class="flex flex-col md:flex-row items-center gap-8 relative z-10">
+                    <div class="w-24 h-24 sm:w-32 sm:h-32 rounded-2xl bg-gradient-to-tr from-cyan-500 to-indigo-600 flex items-center justify-center text-white text-4xl font-extrabold shadow-xl shrink-0">
+                        X
+                    </div>
+                    <div>
+                        <div class="flex items-center space-x-1 text-yellow-400 mb-3 text-sm">
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                            <i class="fa-solid fa-star"></i>
+                        </div>
+                        <blockquote class="text-lg sm:text-xl text-gray-200 font-medium mb-6 italic leading-relaxed">
+                            "Nhờ triển khai hệ thống Multi-Agent của AI Agent 2026, doanh nghiệp chúng tôi đã tiết kiệm được hơn <span class="text-cyan-400 font-bold">500 triệu đồng mỗi tháng</span> chi phí nhân sự vận hành thủ công. Năng suất đội ngũ tăng gấp 3 lần chỉ sau 30 ngày."
+                        </blockquote>
+                        <div>
+                            <div class="text-white font-bold text-base">Nguyễn Hoàng Nam</div>
+                            <div class="text-xs text-gray-400">CEO & Founder - TechScale E-Commerce Group</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer CTA Section -->
+    <section class="py-20 relative bg-gradient-to-b from-dark-900 to-dark-800 border-t border-gray-800">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+            <div class="inline-flex items-center space-x-2 px-4 py-1.5 rounded-full bg-amber-500/10 text-amber-400 text-xs font-semibold mb-6 border border-amber-500/30">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <span>Số lượng tài khoản trải nghiệm giới hạn trong tháng này</span>
+            </div>
+            
+            <h2 class="text-3xl sm:text-5xl font-extrabold text-white mb-6">
+                Sẵn sàng dẫn đầu kỷ nguyên <span class="gradient-text">AI Agent 2026?</span>
+            </h2>
+            
+            <p class="text-gray-400 max-w-xl mx-auto mb-10 text-base">
+                Để lại thông tin để nhận quyền truy cập sớm vào hệ thống Nhân sự số tự động hóa hoàn toàn cho doanh nghiệp của bạn.
+            </p>
+
+            <div class="glass-card p-6 rounded-2xl max-w-xl mx-auto border border-cyan-500/20">
+                <form id="footerForm" class="flex flex-col sm:flex-row gap-3">
+                    <input type="email" required placeholder="Email doanh nghiệp của bạn..." class="flex-1 px-4 py-3.5 bg-dark-800 border border-gray-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:border-cyan-500 transition text-sm">
+                    <button type="submit" class="px-8 py-3.5 rounded-xl font-bold text-white bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 transition-all duration-300 glow-button whitespace-nowrap text-sm cursor-pointer">
+                        Đăng Ký Ngay
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-10 bg-dark-900 border-t border-gray-900 text-gray-500 text-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center space-x-2">
+                <div class="w-6 h-6 rounded-lg bg-cyan-500 flex items-center justify-center text-white text-xs">
+                    <i class="fa-solid fa-brain"></i>
+                </div>
+                <span class="text-gray-300 font-bold">AI Agent 2026 Strategy</span>
+            </div>
+            <div>
+                &copy; 2026 AI Agent Enterprise Solutions. Bản quyền được bảo lưu.
+            </div>
+            <div class="flex space-x-6 text-gray-400">
+                <a href="#" class="hover:text-cyan-400 transition">Chính sách bảo mật</a>
+                <a href="#" class="hover:text-cyan-400 transition">Điều khoản dịch vụ</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Simple JS Toast / Feedback notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 glass-card bg-emerald-950/90 border border-emerald-500/50 text-emerald-200 px-6 py-4 rounded-xl shadow-2xl flex items-center space-x-3">
+        <i class="fa-solid fa-circle-check text-emerald-400 text-xl"></i>
+        <div>
+            <div class="font-bold text-sm">Đăng ký thành công!</div>
+            <div class="text-xs text-emerald-300">Chúng tôi sẽ liên hệ gửi bản Demo trong vài phút tới.</div>
+        </div>
+    </div>
+
+    <script>
+        // Handle form submissions smoothly
+        const handleFormSubmit = (e) => {
+            e.preventDefault();
+            const toast = document.getElementById('toast');
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 4000);
+            e.target.reset();
+        };
+
+        document.getElementById('demoForm').addEventListener('submit', handleFormSubmit);
+        document.getElementById('footerForm').addEventListener('submit', handleFormSubmit);
+    </script>
+</body>
+</html>
+</file>
+
+<file path="backend/artifacts/market_brief.md">
+### BÁO CÁO NGHIÊN CỨU & CHIẾN LƯỢC: XU HƯỚNG AI AGENT 2026
+
+#### 1. Bối cảnh & Xu hướng chính
+Đến năm 2026, thị trường AI đã chuyển dịch từ mô hình "Hỏi - Đáp" (Chatbot thụ động) sang kỷ nguyên **AI Agent (Tác tử tự trị)**. Các hệ thống này không chỉ sinh nội dung mà còn tự động lập kế hoạch, sử dụng công cụ, phối hợp đa tác nhân (multi-agent) và thực thi các quy trình phức tạp từ đầu đến cuối mà không cần con người can thiệp liên tục. Doanh nghiệp ứng dụng AI Agent đang đạt mức tối ưu hóa vận hành vượt trội, giảm tới 70% chi phí nhân sự cho các tác vụ lặp đi lặp lại.
+
+#### 2. Ba Insight đắt giá
+*   **Insight 1: Sức mạnh của Multi-Agent System (Hệ thống đa tác nhân):** Thay vì một AI làm tất cả, xu hướng 2026 là các Agent chuyên biệt (Marketing, Sales, Kế toán) tự động giao tiếp và phối hợp với nhau như một phòng ban thực thụ.
+*   **Insight 2: Rào cản không còn là công nghệ mà là "Sự tin tưởng":** Doanh nghiệp sẵn sàng trả phí cao cho các AI Agent có cơ chế kiểm soát (guardrails), minh bạch dữ liệu và khả năng tự sửa lỗi khi thực thi nhiệm vụ.
+*   **Insight 3: Chuyển dịch từ "SaaS" sang "Agent-as-a-Service":** Khách hàng không muốn mua phần mềm để tự thao tác nữa; họ muốn mua "kết quả" được tạo ra tự động bởi AI Agent.
+
+---
+
+#### 3. Đề xuất giải pháp (Kịch bản Video 60s & Landing Page)
+
+##### A. Kịch bản Video ngắn 60s: "Nhân viên vô hình, hiệu suất thực tế"
+*   **0-10s (Hook):** CEO ôm đầu vì chồng chất báo cáo, nhân sự quá tải. *Voiceover:* "Năm 2026 rồi, bạn vẫn đang tự tay làm mọi việc hay sao?"
+*   **10-30s (Problem & Solution):** Chiếu màn hình AI Agent phân chia nhiệm vụ tự động cho đội ngũ số. *Voiceover:* "Gặp gỡ AI Agent - thế hệ tự động hóa toàn diện. Không chỉ trả lời, chúng tự lập chiến dịch, chốt đơn và báo cáo 24/7."
+*   **30-50s (Proof):** Cận cảnh bảng dashboard tăng trưởng 300% năng suất. *Voiceover:* "Hệ thống đa tác nhân phối hợp nhịp nhàng, tiết kiệm 70% thời gian vận hành cho doanh nghiệp."
+*   **50-60s (CTA):** *Voiceover:* "Đừng để đối thủ bỏ xa. Đăng ký trải nghiệm AI Agent ngay hôm nay!"
+
+##### B. Khung Landing Page chuyển đổi cao
+*   **Hero Section:** 
+    *   *Headline:* "AI Agent 2026: Thuê 'Nhân sự số' - Tự động hóa 100% quy trình doanh nghiệp."
+    *   *CTA Button:* "Nhận Demo Miễn Phí" (Form đăng ký nhanh 2 trường: Email & Số điện thoại).
+*   **Phần Tính năng (Features):** Làm nổi bật công nghệ Multi-Agent phối hợp tự động, bảo mật cấp độ doanh nghiệp (Enterprise Guardrails).
+*   **Phần Social Proof:** Case study thực tế (ví dụ: "Doanh nghiệp X tiết kiệm 500 triệu đồng/tháng nhờ AI Agent").
+*   **Footer CTA:** Lời kêu gọi hành động khẩn cấp: "Số lượng tài khoản trải nghiệm giới hạn trong tháng này."
+</file>
+
+<file path="backend/artifacts/project_plan.json">
+{
+  "research_focus": "Phân tích xu hướng phát triển và ứng dụng thực tế của AI Agent trong năm 2026",
+  "video_angle": "Kịch bản ngắn 60 giây tập trung vào sự đột phá của AI Agent tự động hóa doanh nghiệp",
+  "web_goal": "Thiết kế landing page thu hút khách hàng đăng ký trải nghiệm giải pháp AI Agent"
+}
+</file>
+
+<file path="backend/artifacts/storyboard.json">
+[
+  {
+    "scene_number": 1,
+    "duration_sec": 10,
+    "visual_prompt": "Cinematic shot of a stressed CEO holding his head in a modern dark office, surrounded by stacks of glowing digital reports and chaotic data screens, flickering lights, high-end commercial style, photorealistic, 8k",
+    "voiceover_vi": "Năm 2026 rồi, bạn vẫn đang tự tay làm mọi việc hay sao?"
+  },
+  {
+    "scene_number": 2,
+    "duration_sec": 20,
+    "visual_prompt": "Futuristic holographic interface showing AI agents collaborating, glowing nodes connecting marketing, sales, and accounting departments, sleek UI design, fast-paced data flow, vibrant neon accents, professional lighting",
+    "voiceover_vi": "Gặp gỡ AI Agent - thế hệ tự động hóa toàn diện. Không chỉ trả lời, chúng tự lập chiến dịch, chốt đơn và báo cáo 24/7."
+  },
+  {
+    "scene_number": 3,
+    "duration_sec": 20,
+    "visual_prompt": "Close-up of a high-tech dashboard showing exponential growth curves shooting up by 300 percent, clean minimalist enterprise software, smiling diverse business team in the background looking at successful metrics",
+    "voiceover_vi": "Hệ thống đa tác nhân phối hợp nhịp nhàng, tiết kiệm 70% thời gian vận hành cho doanh nghiệp."
+  },
+  {
+    "scene_number": 4,
+    "duration_sec": 10,
+    "visual_prompt": "Sleek tech product reveal on a dark reflective surface, bold glowing text inviting users to action, futuristic typography, professional cinematic lighting, inspiring and high-end feel",
+    "voiceover_vi": "Đừng để đối thủ bỏ xa. Đăng ký trải nghiệm AI Agent ngay hôm nay!"
+  }
+]
+</file>
+
+<file path="backend/agents.py">
+import os
+import json
+import time
+from dotenv import load_dotenv
+from google import genai
+from google.genai import types
+
+load_dotenv(os.path.join(os.path.dirname(__file__), ".env"))
+
+# Khởi tạo client Gemini chính thức
+api_key = os.getenv("GEMINI_API_KEY")
+if not api_key:
+    raise RuntimeError("Thiếu GEMINI_API_KEY trong backend/.env")
+client = genai.Client(api_key=api_key)
+
+ARTIFACTS_DIR = os.path.join(os.path.dirname(__file__), "artifacts")
+os.makedirs(ARTIFACTS_DIR, exist_ok=True)
+
+def save_artifact_file(filename: str, content: str):
+    with open(os.path.join(ARTIFACTS_DIR, filename), "w", encoding="utf-8") as f:
+        f.write(content)
+
+def extract_tokens(response) -> tuple[int, int]:
+    usage = getattr(response, "usage_metadata", None)
+    if not usage:
+        return 0, 0
+    return (usage.prompt_token_count or 0), (usage.candidates_token_count or 0)
+
+FALLBACK_MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-3.7-flash"]
+
+def call_gemini_smart(model_name: str, contents: str, config: types.GenerateContentConfig):
+    clean_model = model_name.split(" ")[0].strip()
+    candidates = [clean_model] + [m for m in FALLBACK_MODELS if m != clean_model]
+    last_err = None
+
+    for candidate in candidates:
+        for attempt in range(3):
+            try:
+                return client.models.generate_content(model=candidate, contents=contents, config=config)
+            except Exception as e:
+                last_err = e
+                err_str = str(e)
+                is_transient = any(code in err_str for code in ("503", "UNAVAILABLE", "504", "DEADLINE_EXCEEDED", "429", "RESOURCE_EXHAUSTED"))
+                if is_transient and attempt < 2:
+                    wait_sec = 2 * (attempt + 1)
+                    print(f"[Retry] {candidate} gặp lỗi tạm thời, đợi {wait_sec}s thử lại (lần {attempt + 1}/2)...")
+                    time.sleep(wait_sec)
+                    continue
+                print(f"[Auto-Fallback] Model {candidate} gặp lỗi ({e}), chuyển model tiếp theo...")
+                break
+
+    raise last_err
+
+def run_ceo_agent(user_prompt: str, model_name: str = "gemini-3.5-flash-lite") -> tuple[str, int, int]:
+    sys_instruct = (
+        "Bạn là Giám đốc điều hành (CEO) của một Studio AI. "
+        "Phân tích yêu cầu và xuất ra kế hoạch hành động ngắn gọn dạng JSON gồm 3 trường: "
+        "'research_focus', 'video_angle', 'web_goal'. Chỉ trả về JSON thuần."
+    )
+    response = call_gemini_smart(
+        model_name,
+        user_prompt,
+        types.GenerateContentConfig(system_instruction=sys_instruct, response_mime_type="application/json", temperature=0.3)
+    )
+    in_tok, out_tok = extract_tokens(response)
+    text = response.text or ""
+    save_artifact_file("project_plan.json", text)
+    return text, in_tok, out_tok
+
+def run_rnd_agent(user_prompt: str, project_plan: str, model_name: str = "gemini-3.8-flash") -> tuple[str, int, int]:
+    sys_instruct = (
+        "Bạn là Chuyên gia Nghiên cứu Thị trường & Xu hướng. Hãy dùng Google Search tìm thông tin mới nhất. "
+        "QUAN TRỌNG: Cô đọng toàn bộ kết quả thành báo cáo Markdown dưới 450 từ gồm: "
+        "1) Bối cảnh/Xu hướng chính, 2) 3 Insight đắt giá, 3) Đề xuất giải pháp."
+    )
+    prompt = f"Yêu cầu gốc: {user_prompt}\nKế hoạch từ CEO: {project_plan}"
+    try:
+        response = call_gemini_smart(
+            model_name,
+            prompt,
+            types.GenerateContentConfig(system_instruction=sys_instruct, tools=[{"google_search": {}}], temperature=0.4)
+        )
+    except Exception as e:
+        if "RESOURCE_EXHAUSTED" in str(e) or "429" in str(e):
+            print("[R&D Fallback] Google Search Grounding hết quota (429), chạy không kèm Google Search...")
+            response = call_gemini_smart(
+                model_name,
+                prompt,
+                types.GenerateContentConfig(system_instruction=sys_instruct, temperature=0.4)
+            )
+        else:
+            raise
+    in_tok, out_tok = extract_tokens(response)
+    text = response.text or ""
+    save_artifact_file("market_brief.md", text)
+    return text, in_tok, out_tok
+
+def run_media_agent(market_brief: str, model_name: str = "gemini-3.8-flash") -> tuple[str, int, int]:
+    sys_instruct = (
+        "Bạn là Đạo diễn Sản xuất Video AI. Dựa trên bản tóm tắt thị trường, viết kịch bản video 60s (4-5 cảnh) dạng JSON. "
+        "Mỗi cảnh trong mảng 'scenes' gồm: 'scene_number', 'duration_sec', 'visual_prompt' (tiếng Anh chi tiết), 'voiceover_vi' (tiếng Việt)."
+    )
+    response = call_gemini_smart(
+        model_name,
+        f"Hồ sơ nghiên cứu thị trường:\n{market_brief}",
+        types.GenerateContentConfig(system_instruction=sys_instruct, response_mime_type="application/json", temperature=0.7)
+    )
+    in_tok, out_tok = extract_tokens(response)
+    text = response.text or ""
+    save_artifact_file("storyboard.json", text)
+    return text, in_tok, out_tok
+
+def run_dev_agent(user_prompt: str, market_brief: str, approved_storyboard: str, model_name: str = "gemini-4-hydrogen") -> tuple[str, int, int]:
+    sys_instruct = (
+        "Bạn là Senior Fullstack Developer. Dựa trên yêu cầu gốc và báo cáo thị trường, "
+        "hãy code một trang Landing Page / Web App hoàn chỉnh, giao diện Dark Mode hiện đại "
+        "(gộp HTML, Tailwind CSS CDN và JS vào 1 file index.html duy nhất). Chỉ trả về mã HTML thuần bắt đầu bằng <!DOCTYPE html>."
+    )
+    prompt = f"Yêu cầu gốc: {user_prompt}\n\nTóm tắt thị trường:\n{market_brief}\n\nKịch bản:\n{approved_storyboard}"
+    response = call_gemini_smart(
+        model_name,
+        prompt,
+        types.GenerateContentConfig(system_instruction=sys_instruct, temperature=0.2)
+    )
+    clean_code = (response.text or "").replace("```html", "").replace("```", "").strip()
+    in_tok, out_tok = extract_tokens(response)
+    save_artifact_file("index.html", clean_code)
+    return clean_code, in_tok, out_tok
+</file>
+
+<file path="backend/check_models.py">
+import os
+from dotenv import load_dotenv
+from google import genai
+
+load_dotenv()
+client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+
+print("=== DANH SÁCH MODEL HỖ TRỢ TẠO NỘI DUNG ===")
+for m in client.models.list():
+    # Chỉ lọc các model hỗ trợ sinh văn bản/code (generateContent)
+    if "generateContent" in (m.supported_actions or []):
+        print(f"- {m.name.replace('models/', '')}  ({m.display_name})")
+</file>
+
+<file path="backend/main.py">
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi.middleware.cors import CORSMiddleware
+import asyncio
+import json
+import traceback
+from orchestrator import build_office_graph
+from agents import client
+
+app = FastAPI(title="AI 3D Virtual Office Core")
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+
+office_graph = build_office_graph()
+
+DEFAULT_MODELS = {
+    "ceo": "gemini-3.5-flash-lite",
+    "trend_hunter": "gemini-3.5-flash-lite",
+    "media_director": "gemini-3.5-flash-lite",
+    "fullstack_dev": "gemini-3.5-flash-lite",
+}
+
+# Khởi tạo trạng thái mặc định cho 4 nhân sự trong văn phòng 3D
+def get_initial_state(prompt: str):
+    return {
+        "user_prompt": prompt,
+        "artifacts": {},
+        "rnd_scratchpad": [],
+        "dev_scratchpad": [],
+        "media_scratchpad": [],
+        "total_tokens_used": 0,
+        "estimated_cost_usd": 0.0,
+        "pending_approval": None,
+        "is_approved": False,
+        "ui_agents": {
+            "ceo": {"zone": "CEO_OFFICE", "status": "IDLE", "current_model": DEFAULT_MODELS["ceo"], "context_tokens": 0, "current_task": "Sẵn sàng", "active_artifacts": []},
+            "trend_hunter": {"zone": "RND_LAB", "status": "IDLE", "current_model": DEFAULT_MODELS["trend_hunter"], "context_tokens": 0, "current_task": "Chờ lệnh", "active_artifacts": []},
+            "media_director": {"zone": "MEDIA_STUDIO", "status": "IDLE", "current_model": DEFAULT_MODELS["media_director"], "context_tokens": 0, "current_task": "Chờ lệnh", "active_artifacts": []},
+            "fullstack_dev": {"zone": "DEV_STUDIO", "status": "IDLE", "current_model": DEFAULT_MODELS["fullstack_dev"], "context_tokens": 0, "current_task": "Chờ lệnh", "active_artifacts": []}
+        }
+    }
+
+@app.websocket("/ws/office/{session_id}")
+async def office_websocket(websocket: WebSocket, session_id: str):
+    await websocket.accept()
+    config = {"configurable": {"thread_id": session_id}}
+    
+    try:
+        while True:
+            data = await websocket.receive_text()
+            command = json.loads(data)
+            action = command.get("action")
+
+            try:
+                # Lệnh 1: Giám đốc giao nhiệm vụ mới
+                if action == "START_MISSION":
+                    initial_state = get_initial_state(command["prompt"])
+                    # Chạy từng bước và bắn trạng thái sang 3D ngay lập tức
+                    for event in office_graph.stream(initial_state, config, stream_mode="values"):
+                        await websocket.send_json({
+                            "type": "STATE_UPDATE",
+                            "payload": {
+                                "ui_agents": event["ui_agents"],
+                                "artifacts": event["artifacts"],
+                                "total_tokens": event["total_tokens_used"],
+                                "cost_usd": round(event["estimated_cost_usd"], 5),
+                                "pending_approval": event["pending_approval"]
+                            }
+                        })
+                        await asyncio.sleep(0.8) # Độ trễ nhẹ để mắt người kịp thấy nhân vật 3D di chuyển
+
+                # Lệnh 2: Giám đốc sửa trực tiếp Artifact (Ngữ cảnh) và bấm Duyệt tiếp tục
+                elif action == "APPROVE_AND_RESUME":
+                    updated_artifacts = command.get("edited_artifacts", {})
+                    # Cập nhật lại bộ nhớ của Graph với nội dung bạn vừa sửa
+                    office_graph.update_state(config, {
+                        "artifacts": updated_artifacts,
+                        "pending_approval": None,
+                        "is_approved": True
+                    })
+                    # Chạy tiếp các phòng ban còn lại
+                    for event in office_graph.stream(None, config, stream_mode="values"):
+                        await websocket.send_json({
+                            "type": "STATE_UPDATE",
+                            "payload": {
+                                "ui_agents": event["ui_agents"],
+                                "artifacts": event["artifacts"],
+                                "total_tokens": event["total_tokens_used"],
+                                "cost_usd": round(event["estimated_cost_usd"], 5),
+                                "pending_approval": event["pending_approval"]
+                            }
+                        })
+                        await asyncio.sleep(0.8)
+                elif command["action"] == "SET_AGENT_MODEL":
+                    agent_id = command["agent_id"]
+                    new_model = command["model"]
+                    # Lưu cấu hình model mới vào biến toàn cục hoặc session
+                    DEFAULT_MODELS[agent_id] = new_model
+                    await websocket.send_json({
+                        "type": "MODEL_UPDATED",
+                        "agent_id": agent_id,
+                        "model": new_model
+                })
+            except Exception as e:
+                traceback.print_exc()
+                await websocket.send_json({
+                    "type": "ERROR",
+                    "message": str(e)
+                })
+
+    except WebSocketDisconnect:
+        print(f"Client {session_id} đã ngắt kết nối khỏi văn phòng 3D.")
+
+@app.get("/api/models")
+def list_available_models():
+    models = []
+    for m in client.models.list():
+        if "generateContent" in (m.supported_actions or []):
+            name = m.name.replace("models/", "")
+            if not name.endswith("-image") and "nano-banana" not in name:
+                models.append(name)
+    return {"models": models}
+</file>
+
+<file path="backend/orchestrator.py">
+from langgraph.graph import StateGraph, END
+from langgraph.checkpoint.memory import MemorySaver
+from state import OfficeState
+from agents import run_ceo_agent, run_rnd_agent, run_media_agent, run_dev_agent
+
+# Bảng giá ước tính (USD / 1,000 tokens)
+PRICING = {
+    "flash": (0.00015, 0.0006),
+    "pro": (0.00125, 0.01)
+}
+
+def track_usage(state: OfficeState, agent_id: str, in_tok: int, out_tok: int, tier: str = "flash"):
+    in_rate, out_rate = PRICING[tier]
+    cost = (in_tok / 1000) * in_rate + (out_tok / 1000) * out_rate
+    state["total_tokens_used"] += (in_tok + out_tok)
+    state["estimated_cost_usd"] += cost
+    state["ui_agents"][agent_id]["context_tokens"] = in_tok
+    return state
+
+def ceo_dispatch_node(state: OfficeState) -> OfficeState:
+    agent = state["ui_agents"]["ceo"]
+    agent["status"] = "WORKING"
+    agent["current_task"] = "Phân tích chỉ thị & lập kế hoạch"
+    
+    plan_json, in_tok, out_tok = run_ceo_agent(state["user_prompt"], agent["current_model"])
+    state["artifacts"]["project_plan.json"] = plan_json
+    
+    state = track_usage(state, "ceo", in_tok, out_tok, tier="flash")
+    agent["active_artifacts"] = ["project_plan.json"]
+    agent["status"] = "IDLE"
+    agent["current_task"] = "Đã giao việc xong"
+    return state
+
+def rnd_research_node(state: OfficeState) -> OfficeState:
+    agent = state["ui_agents"]["trend_hunter"]
+    agent["status"] = "WORKING"
+    agent["current_task"] = "Đang tìm kiếm Google & tổng hợp Insight..."
+    
+    plan = state["artifacts"].get("project_plan.json", "")
+    brief_md, in_tok, out_tok = run_rnd_agent(state["user_prompt"], plan, agent["current_model"])
+    
+    # Chỉ lưu bản nén ngắn gọn vào Artifacts, xóa sạch nháp tìm kiếm
+    state["artifacts"]["market_brief.md"] = brief_md
+    state["rnd_scratchpad"] = []
+    
+    state = track_usage(state, "trend_hunter", in_tok, out_tok, tier="flash")
+    agent["active_artifacts"] = ["market_brief.md"]
+    agent["status"] = "IDLE"
+    agent["current_task"] = "Hoàn tất báo cáo thị trường"
+    return state
+
+def media_storyboard_node(state: OfficeState) -> OfficeState:
+    agent = state["ui_agents"]["media_director"]
+    agent["status"] = "WORKING"
+    agent["current_task"] = "Đang viết kịch bản & Prompt video..."
+    
+    brief = state["artifacts"].get("market_brief.md", "")
+    storyboard_json, in_tok, out_tok = run_media_agent(brief, agent["current_model"])
+    
+    state["artifacts"]["storyboard.json"] = storyboard_json
+    state = track_usage(state, "media_director", in_tok, out_tok, tier="flash")
+    
+    agent["active_artifacts"] = ["market_brief.md", "storyboard.json"]
+    agent["status"] = "WAITING_APPROVAL"
+    agent["current_task"] = "Chờ Giám đốc duyệt kịch bản"
+    
+    state["pending_approval"] = {
+        "department": "MEDIA_STUDIO",
+        "artifact": "storyboard.json",
+        "message": "Kiểm tra & chỉnh sửa kịch bản phân cảnh trước khi chuyển sang Gemini 2.5 Pro viết code:"
+    }
+    return state
+
+def dev_studio_node(state: OfficeState) -> OfficeState:
+    agent = state["ui_agents"]["fullstack_dev"]
+    agent["status"] = "WORKING"
+    agent["current_task"] = "Gemini 2.5 Pro đang viết mã nguồn..."
+    
+    brief = state["artifacts"].get("market_brief.md", "")
+    storyboard = state["artifacts"].get("storyboard.json", "")
+    
+    code_html, in_tok, out_tok = run_dev_agent(state["user_prompt"], brief, storyboard, agent["current_model"])
+    state["artifacts"]["index.html"] = code_html
+    
+    state = track_usage(state, "fullstack_dev", in_tok, out_tok, tier="pro")
+    agent["active_artifacts"] = ["market_brief.md", "index.html"]
+    agent["status"] = "IDLE"
+    agent["current_task"] = "Đã xuất file index.html"
+    return state
+
+def build_office_graph():
+    workflow = StateGraph(OfficeState)
+    workflow.add_node("ceo_dispatch", ceo_dispatch_node)
+    workflow.add_node("rnd_research", rnd_research_node)
+    workflow.add_node("media_storyboard", media_storyboard_node)
+    workflow.add_node("dev_studio", dev_studio_node)
+    
+    workflow.set_entry_point("ceo_dispatch")
+    workflow.add_edge("ceo_dispatch", "rnd_research")
+    workflow.add_edge("rnd_research", "media_storyboard")
+    workflow.add_edge("media_storyboard", "dev_studio")
+    workflow.add_edge("dev_studio", END)
+    
+    memory = MemorySaver()
+    return workflow.compile(
+        checkpointer=memory,
+        interrupt_before=["dev_studio"]
+    )
+</file>
+
+<file path="backend/state.py">
+from typing import TypedDict, Dict, List, Optional, Any
+from pydantic import BaseModel
+
+class AgentStateUI(BaseModel):
+    zone: str                       # CEO_OFFICE, RND_LAB, DEV_STUDIO, MEDIA_STUDIO
+    status: str                     # IDLE, WORKING, MOVING, WAITING_APPROVAL
+    current_model: str              # Model đang sử dụng (để tối ưu chi phí)
+    context_tokens: int             # Số token đang nạp trong đầu Agent này
+    max_context_limit: int = 16000  # Ngưỡng cảnh báo phình ngữ cảnh
+    current_task: str
+    active_artifacts: List[str]     # Các file đang mở trên bàn làm việc
+
+class OfficeState(TypedDict):
+    # Prompt gốc từ Giám đốc (Bạn)
+    user_prompt: str
+    
+    # Kho lưu trữ hồ sơ đã chốt (Artifacts) - Chỉ lưu đường dẫn hoặc nội dung đã tóm tắt
+    artifacts: Dict[str, str] 
+    
+    # Ngữ cảnh cục bộ của từng phòng (Tự động dọn dẹp khi chuyển giao)
+    rnd_scratchpad: List[str]
+    dev_scratchpad: List[str]
+    media_scratchpad: List[str]
+    
+    # Dữ liệu đồng bộ trực tiếp lên giao diện 3D
+    ui_agents: Dict[str, Dict[str, Any]]
+    total_tokens_used: int
+    estimated_cost_usd: float
+    
+    # Cờ kiểm soát Human-in-the-loop (Tạm dừng chờ bạn duyệt)
+    pending_approval: Optional[Dict[str, Any]]
+    is_approved: bool
+</file>
+
+<file path="frontend/public/favicon.svg">
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="46" fill="none" viewBox="0 0 48 46"><path fill="#863bff" d="M25.946 44.938c-.664.845-2.021.375-2.021-.698V33.937a2.26 2.26 0 0 0-2.262-2.262H10.287c-.92 0-1.456-1.04-.92-1.788l7.48-10.471c1.07-1.497 0-3.578-1.842-3.578H1.237c-.92 0-1.456-1.04-.92-1.788L10.013.474c.214-.297.556-.474.92-.474h28.894c.92 0 1.456 1.04.92 1.788l-7.48 10.471c-1.07 1.498 0 3.579 1.842 3.579h11.377c.943 0 1.473 1.088.89 1.83L25.947 44.94z" style="fill:#863bff;fill:color(display-p3 .5252 .23 1);fill-opacity:1"/><mask id="a" width="48" height="46" x="0" y="0" maskUnits="userSpaceOnUse" style="mask-type:alpha"><path fill="#000" d="M25.842 44.938c-.664.844-2.021.375-2.021-.698V33.937a2.26 2.26 0 0 0-2.262-2.262H10.183c-.92 0-1.456-1.04-.92-1.788l7.48-10.471c1.07-1.498 0-3.579-1.842-3.579H1.133c-.92 0-1.456-1.04-.92-1.787L9.91.473c.214-.297.556-.474.92-.474h28.894c.92 0 1.456 1.04.92 1.788l-7.48 10.471c-1.07 1.498 0 3.578 1.842 3.578h11.377c.943 0 1.473 1.088.89 1.832L25.843 44.94z" style="fill:#000;fill-opacity:1"/></mask><g mask="url(#a)"><g filter="url(#b)"><ellipse cx="5.508" cy="14.704" fill="#ede6ff" rx="5.508" ry="14.704" style="fill:#ede6ff;fill:color(display-p3 .9275 .9033 1);fill-opacity:1" transform="matrix(.00324 1 1 -.00324 -4.47 31.516)"/></g><g filter="url(#c)"><ellipse cx="10.399" cy="29.851" fill="#ede6ff" rx="10.399" ry="29.851" style="fill:#ede6ff;fill:color(display-p3 .9275 .9033 1);fill-opacity:1" transform="matrix(.00324 1 1 -.00324 -39.328 7.883)"/></g><g filter="url(#d)"><ellipse cx="5.508" cy="30.487" fill="#7e14ff" rx="5.508" ry="30.487" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(89.814 -25.913 -14.639)scale(1 -1)"/></g><g filter="url(#e)"><ellipse cx="5.508" cy="30.599" fill="#7e14ff" rx="5.508" ry="30.599" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(89.814 -32.644 -3.334)scale(1 -1)"/></g><g filter="url(#f)"><ellipse cx="5.508" cy="30.599" fill="#7e14ff" rx="5.508" ry="30.599" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="matrix(.00324 1 1 -.00324 -34.34 30.47)"/></g><g filter="url(#g)"><ellipse cx="14.072" cy="22.078" fill="#ede6ff" rx="14.072" ry="22.078" style="fill:#ede6ff;fill:color(display-p3 .9275 .9033 1);fill-opacity:1" transform="rotate(93.35 24.506 48.493)scale(-1 1)"/></g><g filter="url(#h)"><ellipse cx="3.47" cy="21.501" fill="#7e14ff" rx="3.47" ry="21.501" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(89.009 28.708 47.59)scale(-1 1)"/></g><g filter="url(#i)"><ellipse cx="3.47" cy="21.501" fill="#7e14ff" rx="3.47" ry="21.501" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(89.009 28.708 47.59)scale(-1 1)"/></g><g filter="url(#j)"><ellipse cx=".387" cy="8.972" fill="#7e14ff" rx="4.407" ry="29.108" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(39.51 .387 8.972)"/></g><g filter="url(#k)"><ellipse cx="47.523" cy="-6.092" fill="#7e14ff" rx="4.407" ry="29.108" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(37.892 47.523 -6.092)"/></g><g filter="url(#l)"><ellipse cx="41.412" cy="6.333" fill="#47bfff" rx="5.971" ry="9.665" style="fill:#47bfff;fill:color(display-p3 .2799 .748 1);fill-opacity:1" transform="rotate(37.892 41.412 6.333)"/></g><g filter="url(#m)"><ellipse cx="-1.879" cy="38.332" fill="#7e14ff" rx="4.407" ry="29.108" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(37.892 -1.88 38.332)"/></g><g filter="url(#n)"><ellipse cx="-1.879" cy="38.332" fill="#7e14ff" rx="4.407" ry="29.108" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(37.892 -1.88 38.332)"/></g><g filter="url(#o)"><ellipse cx="35.651" cy="29.907" fill="#7e14ff" rx="4.407" ry="29.108" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(37.892 35.651 29.907)"/></g><g filter="url(#p)"><ellipse cx="38.418" cy="32.4" fill="#47bfff" rx="5.971" ry="15.297" style="fill:#47bfff;fill:color(display-p3 .2799 .748 1);fill-opacity:1" transform="rotate(37.892 38.418 32.4)"/></g></g><defs><filter id="b" width="60.045" height="41.654" x="-19.77" y="16.149" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="7.659"/></filter><filter id="c" width="90.34" height="51.437" x="-54.613" y="-7.533" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="7.659"/></filter><filter id="d" width="79.355" height="29.4" x="-49.64" y="2.03" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="e" width="79.579" height="29.4" x="-45.045" y="20.029" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="f" width="79.579" height="29.4" x="-43.513" y="21.178" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="g" width="74.749" height="58.852" x="15.756" y="-17.901" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="7.659"/></filter><filter id="h" width="61.377" height="25.362" x="23.548" y="2.284" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="i" width="61.377" height="25.362" x="23.548" y="2.284" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="j" width="56.045" height="63.649" x="-27.636" y="-22.853" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="k" width="54.814" height="64.646" x="20.116" y="-38.415" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="l" width="33.541" height="35.313" x="24.641" y="-11.323" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="m" width="54.814" height="64.646" x="-29.286" y="6.009" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="n" width="54.814" height="64.646" x="-29.286" y="6.009" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="o" width="54.814" height="64.646" x="8.244" y="-2.416" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="p" width="39.409" height="43.623" x="18.713" y="10.588" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter></defs></svg>
+</file>
+
+<file path="frontend/public/icons.svg">
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="bluesky-icon" viewBox="0 0 16 17">
+    <g clip-path="url(#bluesky-clip)"><path fill="#08060d" d="M7.75 7.735c-.693-1.348-2.58-3.86-4.334-5.097-1.68-1.187-2.32-.981-2.74-.79C.188 2.065.1 2.812.1 3.251s.241 3.602.398 4.13c.52 1.744 2.367 2.333 4.07 2.145-2.495.37-4.71 1.278-1.805 4.512 3.196 3.309 4.38-.71 4.987-2.746.608 2.036 1.307 5.91 4.93 2.746 2.72-2.746.747-4.143-1.747-4.512 1.702.189 3.55-.4 4.07-2.145.156-.528.397-3.691.397-4.13s-.088-1.186-.575-1.406c-.42-.19-1.06-.395-2.741.79-1.755 1.24-3.64 3.752-4.334 5.099"/></g>
+    <defs><clipPath id="bluesky-clip"><path fill="#fff" d="M.1.85h15.3v15.3H.1z"/></clipPath></defs>
+  </symbol>
+  <symbol id="discord-icon" viewBox="0 0 20 19">
+    <path fill="#08060d" d="M16.224 3.768a14.5 14.5 0 0 0-3.67-1.153c-.158.286-.343.67-.47.976a13.5 13.5 0 0 0-4.067 0c-.128-.306-.317-.69-.476-.976A14.4 14.4 0 0 0 3.868 3.77C1.546 7.28.916 10.703 1.231 14.077a14.7 14.7 0 0 0 4.5 2.306q.545-.748.965-1.587a9.5 9.5 0 0 1-1.518-.74q.191-.14.372-.293c2.927 1.369 6.107 1.369 8.999 0q.183.152.372.294-.723.437-1.52.74.418.838.963 1.588a14.6 14.6 0 0 0 4.504-2.308c.37-3.911-.63-7.302-2.644-10.309m-9.13 8.234c-.878 0-1.599-.82-1.599-1.82 0-.998.705-1.82 1.6-1.82.894 0 1.614.82 1.599 1.82.001 1-.705 1.82-1.6 1.82m5.91 0c-.878 0-1.599-.82-1.599-1.82 0-.998.705-1.82 1.6-1.82.893 0 1.614.82 1.599 1.82 0 1-.706 1.82-1.6 1.82"/>
+  </symbol>
+  <symbol id="documentation-icon" viewBox="0 0 21 20">
+    <path fill="none" stroke="#aa3bff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.35" d="m15.5 13.333 1.533 1.322c.645.555.967.833.967 1.178s-.322.623-.967 1.179L15.5 18.333m-3.333-5-1.534 1.322c-.644.555-.966.833-.966 1.178s.322.623.966 1.179l1.534 1.321"/>
+    <path fill="none" stroke="#aa3bff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.35" d="M17.167 10.836v-4.32c0-1.41 0-2.117-.224-2.68-.359-.906-1.118-1.621-2.08-1.96-.599-.21-1.349-.21-2.848-.21-2.623 0-3.935 0-4.983.369-1.684.591-3.013 1.842-3.641 3.428C3 6.449 3 7.684 3 10.154v2.122c0 2.558 0 3.838.706 4.726q.306.383.713.671c.76.536 1.79.64 3.581.66"/>
+    <path fill="none" stroke="#aa3bff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.35" d="M3 10a2.78 2.78 0 0 1 2.778-2.778c.555 0 1.209.097 1.748-.047.48-.129.854-.503.982-.982.145-.54.048-1.194.048-1.749a2.78 2.78 0 0 1 2.777-2.777"/>
+  </symbol>
+  <symbol id="github-icon" viewBox="0 0 19 19">
+    <path fill="#08060d" fill-rule="evenodd" d="M9.356 1.85C5.05 1.85 1.57 5.356 1.57 9.694a7.84 7.84 0 0 0 5.324 7.44c.387.079.528-.168.528-.376 0-.182-.013-.805-.013-1.454-2.165.467-2.616-.935-2.616-.935-.349-.91-.864-1.143-.864-1.143-.71-.48.051-.48.051-.48.787.051 1.2.805 1.2.805.695 1.194 1.817.857 2.268.649.064-.507.27-.857.49-1.052-1.728-.182-3.545-.857-3.545-3.87 0-.857.31-1.558.8-2.104-.078-.195-.349-1 .077-2.078 0 0 .657-.208 2.14.805a7.5 7.5 0 0 1 1.946-.26c.657 0 1.328.092 1.946.26 1.483-1.013 2.14-.805 2.14-.805.426 1.078.155 1.883.078 2.078.502.546.799 1.247.799 2.104 0 3.013-1.818 3.675-3.558 3.87.284.247.528.714.528 1.454 0 1.052-.012 1.896-.012 2.156 0 .208.142.455.528.377a7.84 7.84 0 0 0 5.324-7.441c.013-4.338-3.48-7.844-7.773-7.844" clip-rule="evenodd"/>
+  </symbol>
+  <symbol id="social-icon" viewBox="0 0 20 20">
+    <path fill="none" stroke="#aa3bff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.35" d="M12.5 6.667a4.167 4.167 0 1 0-8.334 0 4.167 4.167 0 0 0 8.334 0"/>
+    <path fill="none" stroke="#aa3bff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.35" d="M2.5 16.667a5.833 5.833 0 0 1 8.75-5.053m3.837.474.513 1.035c.07.144.257.282.414.309l.93.155c.596.1.736.536.307.965l-.723.73a.64.64 0 0 0-.152.531l.207.903c.164.715-.213.991-.84.618l-.872-.52a.63.63 0 0 0-.577 0l-.872.52c-.624.373-1.003.094-.84-.618l.207-.903a.64.64 0 0 0-.152-.532l-.723-.729c-.426-.43-.289-.864.306-.964l.93-.156a.64.64 0 0 0 .412-.31l.513-1.034c.28-.562.735-.562 1.012 0"/>
+  </symbol>
+  <symbol id="x-icon" viewBox="0 0 19 19">
+    <path fill="#08060d" fill-rule="evenodd" d="M1.893 1.98c.052.072 1.245 1.769 2.653 3.77l2.892 4.114c.183.261.333.48.333.486s-.068.089-.152.183l-.522.593-.765.867-3.597 4.087c-.375.426-.734.834-.798.905a1 1 0 0 0-.118.148c0 .01.236.017.664.017h.663l.729-.83c.4-.457.796-.906.879-.999a692 692 0 0 0 1.794-2.038c.034-.037.301-.34.594-.675l.551-.624.345-.392a7 7 0 0 1 .34-.374c.006 0 .93 1.306 2.052 2.903l2.084 2.965.045.063h2.275c1.87 0 2.273-.003 2.266-.021-.008-.02-1.098-1.572-3.894-5.547-2.013-2.862-2.28-3.246-2.273-3.266.008-.019.282-.332 2.085-2.38l2-2.274 1.567-1.782c.022-.028-.016-.03-.65-.03h-.674l-.3.342a871 871 0 0 1-1.782 2.025c-.067.075-.405.458-.75.852a100 100 0 0 1-.803.91c-.148.172-.299.344-.99 1.127-.304.343-.32.358-.345.327-.015-.019-.904-1.282-1.976-2.808L6.365 1.85H1.8zm1.782.91 8.078 11.294c.772 1.08 1.413 1.973 1.425 1.984.016.017.241.02 1.05.017l1.03-.004-2.694-3.766L7.796 5.75 5.722 2.852l-1.039-.004-1.039-.004z" clip-rule="evenodd"/>
+  </symbol>
+</svg>
+</file>
+
+<file path="frontend/src/assets/react.svg">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true" role="img" class="iconify iconify--logos" width="35.93" height="32" preserveAspectRatio="xMidYMid meet" viewBox="0 0 256 228"><path fill="#00D8FF" d="M210.483 73.824a171.49 171.49 0 0 0-8.24-2.597c.465-1.9.893-3.777 1.273-5.621c6.238-30.281 2.16-54.676-11.769-62.708c-13.355-7.7-35.196.329-57.254 19.526a171.23 171.23 0 0 0-6.375 5.848a155.866 155.866 0 0 0-4.241-3.917C100.759 3.829 77.587-4.822 63.673 3.233C50.33 10.957 46.379 33.89 51.995 62.588a170.974 170.974 0 0 0 1.892 8.48c-3.28.932-6.445 1.924-9.474 2.98C17.309 83.498 0 98.307 0 113.668c0 15.865 18.582 31.778 46.812 41.427a145.52 145.52 0 0 0 6.921 2.165a167.467 167.467 0 0 0-2.01 9.138c-5.354 28.2-1.173 50.591 12.134 58.266c13.744 7.926 36.812-.22 59.273-19.855a145.567 145.567 0 0 0 5.342-4.923a168.064 168.064 0 0 0 6.92 6.314c21.758 18.722 43.246 26.282 56.54 18.586c13.731-7.949 18.194-32.003 12.4-61.268a145.016 145.016 0 0 0-1.535-6.842c1.62-.48 3.21-.974 4.76-1.488c29.348-9.723 48.443-25.443 48.443-41.52c0-15.417-17.868-30.326-45.517-39.844Zm-6.365 70.984c-1.4.463-2.836.91-4.3 1.345c-3.24-10.257-7.612-21.163-12.963-32.432c5.106-11 9.31-21.767 12.459-31.957c2.619.758 5.16 1.557 7.61 2.4c23.69 8.156 38.14 20.213 38.14 29.504c0 9.896-15.606 22.743-40.946 31.14Zm-10.514 20.834c2.562 12.94 2.927 24.64 1.23 33.787c-1.524 8.219-4.59 13.698-8.382 15.893c-8.067 4.67-25.32-1.4-43.927-17.412a156.726 156.726 0 0 1-6.437-5.87c7.214-7.889 14.423-17.06 21.459-27.246c12.376-1.098 24.068-2.894 34.671-5.345a134.17 134.17 0 0 1 1.386 6.193ZM87.276 214.515c-7.882 2.783-14.16 2.863-17.955.675c-8.075-4.657-11.432-22.636-6.853-46.752a156.923 156.923 0 0 1 1.869-8.499c10.486 2.32 22.093 3.988 34.498 4.994c7.084 9.967 14.501 19.128 21.976 27.15a134.668 134.668 0 0 1-4.877 4.492c-9.933 8.682-19.886 14.842-28.658 17.94ZM50.35 144.747c-12.483-4.267-22.792-9.812-29.858-15.863c-6.35-5.437-9.555-10.836-9.555-15.216c0-9.322 13.897-21.212 37.076-29.293c2.813-.98 5.757-1.905 8.812-2.773c3.204 10.42 7.406 21.315 12.477 32.332c-5.137 11.18-9.399 22.249-12.634 32.792a134.718 134.718 0 0 1-6.318-1.979Zm12.378-84.26c-4.811-24.587-1.616-43.134 6.425-47.789c8.564-4.958 27.502 2.111 47.463 19.835a144.318 144.318 0 0 1 3.841 3.545c-7.438 7.987-14.787 17.08-21.808 26.988c-12.04 1.116-23.565 2.908-34.161 5.309a160.342 160.342 0 0 1-1.76-7.887Zm110.427 27.268a347.8 347.8 0 0 0-7.785-12.803c8.168 1.033 15.994 2.404 23.343 4.08c-2.206 7.072-4.956 14.465-8.193 22.045a381.151 381.151 0 0 0-7.365-13.322Zm-45.032-43.861c5.044 5.465 10.096 11.566 15.065 18.186a322.04 322.04 0 0 0-30.257-.006c4.974-6.559 10.069-12.652 15.192-18.18ZM82.802 87.83a323.167 323.167 0 0 0-7.227 13.238c-3.184-7.553-5.909-14.98-8.134-22.152c7.304-1.634 15.093-2.97 23.209-3.984a321.524 321.524 0 0 0-7.848 12.897Zm8.081 65.352c-8.385-.936-16.291-2.203-23.593-3.793c2.26-7.3 5.045-14.885 8.298-22.6a321.187 321.187 0 0 0 7.257 13.246c2.594 4.48 5.28 8.868 8.038 13.147Zm37.542 31.03c-5.184-5.592-10.354-11.779-15.403-18.433c4.902.192 9.899.29 14.978.29c5.218 0 10.376-.117 15.453-.343c-4.985 6.774-10.018 12.97-15.028 18.486Zm52.198-57.817c3.422 7.8 6.306 15.345 8.596 22.52c-7.422 1.694-15.436 3.058-23.88 4.071a382.417 382.417 0 0 0 7.859-13.026a347.403 347.403 0 0 0 7.425-13.565Zm-16.898 8.101a358.557 358.557 0 0 1-12.281 19.815a329.4 329.4 0 0 1-23.444.823c-7.967 0-15.716-.248-23.178-.732a310.202 310.202 0 0 1-12.513-19.846h.001a307.41 307.41 0 0 1-10.923-20.627a310.278 310.278 0 0 1 10.89-20.637l-.001.001a307.318 307.318 0 0 1 12.413-19.761c7.613-.576 15.42-.876 23.31-.876H128c7.926 0 15.743.303 23.354.883a329.357 329.357 0 0 1 12.335 19.695a358.489 358.489 0 0 1 11.036 20.54a329.472 329.472 0 0 1-11 20.722Zm22.56-122.124c8.572 4.944 11.906 24.881 6.52 51.026c-.344 1.668-.73 3.367-1.15 5.09c-10.622-2.452-22.155-4.275-34.23-5.408c-7.034-10.017-14.323-19.124-21.64-27.008a160.789 160.789 0 0 1 5.888-5.4c18.9-16.447 36.564-22.941 44.612-18.3ZM128 90.808c12.625 0 22.86 10.235 22.86 22.86s-10.235 22.86-22.86 22.86s-22.86-10.235-22.86-22.86s10.235-22.86 22.86-22.86Z"></path></svg>
+</file>
+
+<file path="frontend/src/assets/vite.svg">
+<svg xmlns="http://www.w3.org/2000/svg" width="77" height="47" fill="none" aria-labelledby="vite-logo-title" viewBox="0 0 77 47"><title id="vite-logo-title">Vite</title><style>.parenthesis{fill:#000}@media (prefers-color-scheme:dark){.parenthesis{fill:#fff}}</style><path fill="#9135ff" d="M40.151 45.71c-.663.844-2.02.374-2.02-.699V34.708a2.26 2.26 0 0 0-2.262-2.262H24.493c-.92 0-1.457-1.04-.92-1.788l7.479-10.471c1.07-1.498 0-3.578-1.842-3.578H15.443c-.92 0-1.456-1.04-.92-1.788l9.696-13.576c.213-.297.556-.474.92-.474h28.894c.92 0 1.456 1.04.92 1.788l-7.48 10.472c-1.07 1.497 0 3.578 1.842 3.578h11.376c.944 0 1.474 1.087.89 1.83L40.153 45.712z"/><mask id="a" width="48" height="47" x="14" y="0" maskUnits="userSpaceOnUse" style="mask-type:alpha"><path fill="#000" d="M40.047 45.71c-.663.843-2.02.374-2.02-.699V34.708a2.26 2.26 0 0 0-2.262-2.262H24.389c-.92 0-1.457-1.04-.92-1.788l7.479-10.472c1.07-1.497 0-3.578-1.842-3.578H15.34c-.92 0-1.456-1.04-.92-1.788l9.696-13.575c.213-.297.556-.474.92-.474H53.93c.92 0 1.456 1.04.92 1.788L47.37 13.03c-1.07 1.498 0 3.578 1.842 3.578h11.376c.944 0 1.474 1.088.89 1.831L40.049 45.712z"/></mask><g mask="url(#a)"><g filter="url(#b)"><ellipse cx="5.508" cy="14.704" fill="#eee6ff" rx="5.508" ry="14.704" transform="rotate(269.814 20.96 11.29)scale(-1 1)"/></g><g filter="url(#c)"><ellipse cx="10.399" cy="29.851" fill="#eee6ff" rx="10.399" ry="29.851" transform="rotate(89.814 -16.902 -8.275)scale(1 -1)"/></g><g filter="url(#d)"><ellipse cx="5.508" cy="30.487" fill="#8900ff" rx="5.508" ry="30.487" transform="rotate(89.814 -19.197 -7.127)scale(1 -1)"/></g><g filter="url(#e)"><ellipse cx="5.508" cy="30.599" fill="#8900ff" rx="5.508" ry="30.599" transform="rotate(89.814 -25.928 4.177)scale(1 -1)"/></g><g filter="url(#f)"><ellipse cx="5.508" cy="30.599" fill="#8900ff" rx="5.508" ry="30.599" transform="rotate(89.814 -25.738 5.52)scale(1 -1)"/></g><g filter="url(#g)"><ellipse cx="14.072" cy="22.078" fill="#eee6ff" rx="14.072" ry="22.078" transform="rotate(93.35 31.245 55.578)scale(-1 1)"/></g><g filter="url(#h)"><ellipse cx="3.47" cy="21.501" fill="#8900ff" rx="3.47" ry="21.501" transform="rotate(89.009 35.419 55.202)scale(-1 1)"/></g><g filter="url(#i)"><ellipse cx="3.47" cy="21.501" fill="#8900ff" rx="3.47" ry="21.501" transform="rotate(89.009 35.419 55.202)scale(-1 1)"/></g><g filter="url(#j)"><ellipse cx="14.592" cy="9.743" fill="#8900ff" rx="4.407" ry="29.108" transform="rotate(39.51 14.592 9.743)"/></g><g filter="url(#k)"><ellipse cx="61.728" cy="-5.321" fill="#8900ff" rx="4.407" ry="29.108" transform="rotate(37.892 61.728 -5.32)"/></g><g filter="url(#l)"><ellipse cx="55.618" cy="7.104" fill="#00c2ff" rx="5.971" ry="9.665" transform="rotate(37.892 55.618 7.104)"/></g><g filter="url(#m)"><ellipse cx="12.326" cy="39.103" fill="#8900ff" rx="4.407" ry="29.108" transform="rotate(37.892 12.326 39.103)"/></g><g filter="url(#n)"><ellipse cx="12.326" cy="39.103" fill="#8900ff" rx="4.407" ry="29.108" transform="rotate(37.892 12.326 39.103)"/></g><g filter="url(#o)"><ellipse cx="49.857" cy="30.678" fill="#8900ff" rx="4.407" ry="29.108" transform="rotate(37.892 49.857 30.678)"/></g><g filter="url(#p)"><ellipse cx="52.623" cy="33.171" fill="#00c2ff" rx="5.971" ry="15.297" transform="rotate(37.892 52.623 33.17)"/></g></g><path d="M6.919 0c-9.198 13.166-9.252 33.575 0 46.789h6.215c-9.25-13.214-9.196-33.623 0-46.789zm62.424 0h-6.215c9.198 13.166 9.252 33.575 0 46.789h6.215c9.25-13.214 9.196-33.623 0-46.789" class="parenthesis"/><defs><filter id="b" width="60.045" height="41.654" x="-5.564" y="16.92" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="7.659"/></filter><filter id="c" width="90.34" height="51.437" x="-40.407" y="-6.762" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="7.659"/></filter><filter id="d" width="79.355" height="29.4" x="-35.435" y="2.801" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="e" width="79.579" height="29.4" x="-30.84" y="20.8" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="f" width="79.579" height="29.4" x="-29.307" y="21.949" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="g" width="74.749" height="58.852" x="29.961" y="-17.13" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="7.659"/></filter><filter id="h" width="61.377" height="25.362" x="37.754" y="3.055" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="i" width="61.377" height="25.362" x="37.754" y="3.055" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="j" width="56.045" height="63.649" x="-13.43" y="-22.082" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="k" width="54.814" height="64.646" x="34.321" y="-37.644" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="l" width="33.541" height="35.313" x="38.847" y="-10.552" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="m" width="54.814" height="64.646" x="-15.081" y="6.78" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="n" width="54.814" height="64.646" x="-15.081" y="6.78" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="o" width="54.814" height="64.646" x="22.45" y="-1.645" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="p" width="39.409" height="43.623" x="32.919" y="11.36" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter></defs></svg>
+</file>
+
+<file path="frontend/src/components/layout/AgentSidebar.tsx">
+import React from 'react';
+import { type AgentState, AGENT_META } from '../../types/office';
+
+interface Props {
+  agents: Record<string, AgentState>;
+  selectedAgent: string | null;
+  onSelectAgent: (id: string) => void;
+}
+
+export const AgentSidebar: React.FC<Props> = ({ agents, selectedAgent, onSelectAgent }) => {
+  const working = Object.entries(agents).filter(([_, a]) => a.status === 'WORKING' || a.status === 'WAITING_APPROVAL');
+  const idle = Object.entries(agents).filter(([_, a]) => a.status === 'IDLE');
+
+  return (
+    <aside style={{
+      width: '270px', background: '#0b1120', borderRight: '1px solid #1e293b',
+      padding: '12px', display: 'flex', flexDirection: 'column', gap: '14px', overflowY: 'auto', zIndex: 15
+    }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#94a3b8', fontWeight: 700 }}>
+        <span>ĐỘI NGŨ</span>
+        <span>{working.length} đang làm / {Object.keys(agents).length}</span>
+      </div>
+
+      {working.length > 0 && (
+        <div>
+          <div style={{ fontSize: '10px', color: '#facc15', fontWeight: 700, marginBottom: '6px' }}>
+            ● ĐANG LÀM VIỆC ({working.length})
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            {working.map(([id, ag]) => (
+              <div key={id} onClick={() => onSelectAgent(id)} style={{
+                background: 'rgba(234, 179, 8, 0.08)',
+                border: selectedAgent === id ? '1.5px solid #38bdf8' : '1px solid #ca8a04',
+                borderRadius: '8px', padding: '10px', cursor: 'pointer'
+              }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ fontSize: '12px', fontWeight: 700, color: '#fef08a' }}>● {AGENT_META[id]?.name}</span>
+                  <span style={{ fontSize: '9px', background: '#854d0e', color: '#fef08a', padding: '2px 5px', borderRadius: '4px', fontWeight: 700 }}>
+                    {ag.status === 'WAITING_APPROVAL' ? 'CHỜ DUYỆT' : 'ĐANG LÀM'}
+                  </span>
+                </div>
+                <div style={{ fontSize: '11px', color: '#cbd5e1', marginTop: '4px' }}>{ag.current_task}</div>
+                <div style={{ fontSize: '10px', color: '#64748b', marginTop: '4px' }}>Model: {ag.current_model} • {ag.context_tokens} tok</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div>
+        <div style={{ fontSize: '10px', color: '#64748b', fontWeight: 700, marginBottom: '6px' }}>CÒN LẠI ({idle.length})</div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          {idle.map(([id, ag]) => (
+            <div key={id} onClick={() => onSelectAgent(id)} style={{
+              background: '#111827',
+              border: selectedAgent === id ? '1.5px solid #38bdf8' : '1px solid #1e293b',
+              borderRadius: '8px', padding: '10px', cursor: 'pointer'
+            }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span style={{ fontSize: '12px', fontWeight: 700, color: AGENT_META[id]?.color }}>● {AGENT_META[id]?.name}</span>
+                <span style={{ fontSize: '9px', background: '#1e293b', color: '#94a3b8', padding: '2px 5px', borderRadius: '4px' }}>RẢNH</span>
+              </div>
+              <div style={{ fontSize: '11px', color: '#94a3b8', marginTop: '4px' }}>{AGENT_META[id]?.role}</div>
+              <div style={{ fontSize: '10px', color: '#475569', marginTop: '4px' }}>Model: {ag.current_model}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </aside>
+  );
+};
+</file>
+
+<file path="frontend/src/components/layout/CommandBar.tsx">
+import React from 'react';
+
+interface Props {
+  prompt: string;
+  connected: boolean;
+  onChange: (val: string) => void;
+  onSubmit: () => void;
+}
+
+export const CommandBar: React.FC<Props> = ({ prompt, connected, onChange, onSubmit }) => (
+  <div style={{
+    position: 'absolute', bottom: 18, left: '50%', transform: 'translateX(-50%)',
+    width: 'min(740px, 92%)', background: 'rgba(11, 17, 32, 0.92)', backdropFilter: 'blur(12px)',
+    border: '1px solid #334155', borderRadius: '12px', padding: '8px 12px',
+    display: 'flex', alignItems: 'center', gap: '10px', boxShadow: '0 10px 30px rgba(0,0,0,0.6)', zIndex: 20
+  }}>
+    <span style={{ color: '#22c55e', fontSize: '12px' }}>●</span>
+    <input
+      value={prompt}
+      onChange={(e) => onChange(e.target.value)}
+      onKeyDown={(e) => e.key === 'Enter' && onSubmit()}
+      placeholder="Giám đốc giao việc cho đội agent... (Enter để gửi)"
+      style={{ flex: 1, background: 'transparent', border: 'none', color: '#f8fafc', fontSize: '13px', outline: 'none' }}
+    />
+    <span style={{ background: '#1e293b', color: '#94a3b8', fontSize: '11px', padding: '4px 10px', borderRadius: '6px', border: '1px solid #334155' }}>
+      Tự động
+    </span>
+    <button
+      onClick={onSubmit}
+      disabled={!connected}
+      style={{
+        background: 'linear-gradient(135deg, #a855f7, #ec4899)', color: 'white',
+        border: 'none', borderRadius: '8px', width: '32px', height: '32px',
+        fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center'
+      }}
+    >↑</button>
+  </div>
+);
+</file>
+
+<file path="frontend/src/components/layout/TopHeader.tsx">
+import React, { useEffect, useState } from 'react';
+
+interface Props {
+  connected: boolean;
+  workingCount: number;
+  tasksCompleted: number;
+  totalTokens: number;
+  costUsd: number;
+  onRunDefault: () => void;
+}
+
+export const TopHeader: React.FC<Props> = ({
+  connected, workingCount, tasksCompleted, totalTokens, costUsd, onRunDefault
+}) => {
+  const [clock, setClock] = useState('');
+
+  useEffect(() => {
+    const timer = setInterval(() => setClock(new Date().toLocaleTimeString('vi-VN', { hour12: false })), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <header style={{
+      height: '52px', background: '#0b1120', borderBottom: '1px solid #1e293b',
+      display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 18px', zIndex: 20
+    }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '24px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <div style={{
+            width: '30px', height: '30px', borderRadius: '8px',
+            background: 'linear-gradient(135deg, #6366f1, #ec4899)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 900, fontSize: '14px'
+          }}>HQ</div>
+          <div>
+            <div style={{ fontSize: '13px', fontWeight: 800, letterSpacing: '0.5px' }}>AGENT HQ</div>
+            <div style={{ fontSize: '10px', color: '#64748b' }}>Trung tâm điều hành đội ngũ AI</div>
+          </div>
+        </div>
+
+        <div style={{ display: 'flex', gap: '20px', borderLeft: '1px solid #1e293b', paddingLeft: '20px', fontSize: '11px' }}>
+          <div>
+            <div style={{ color: '#64748b', fontSize: '9px' }}>TRẠNG THÁI</div>
+            <div style={{ color: connected ? '#22c55e' : '#ef4444', fontWeight: 700 }}>
+              {connected ? '● Trực tuyến' : '○ Mất kết nối'}
+            </div>
+          </div>
+          <div>
+            <div style={{ color: '#64748b', fontSize: '9px' }}>ĐANG LÀM</div>
+            <div style={{ color: '#facc15', fontWeight: 800, fontSize: '13px' }}>{workingCount}</div>
+          </div>
+          <div>
+            <div style={{ color: '#64748b', fontSize: '9px' }}>HOÀN THÀNH</div>
+            <div style={{ color: '#4ade80', fontWeight: 800, fontSize: '13px' }}>{tasksCompleted}</div>
+          </div>
+          <div>
+            <div style={{ color: '#64748b', fontSize: '9px' }}>TỔNG TOKEN</div>
+            <div style={{ color: '#38bdf8', fontWeight: 800, fontSize: '13px' }}>{totalTokens.toLocaleString()}</div>
+          </div>
+          <div>
+            <div style={{ color: '#64748b', fontSize: '9px' }}>CHI PHÍ</div>
+            <div style={{ color: '#f472b6', fontWeight: 800, fontSize: '13px' }}>${costUsd}</div>
+          </div>
+        </div>
+      </div>
+
+      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+        <button onClick={onRunDefault} style={{
+          background: 'rgba(34, 197, 94, 0.15)', border: '1px solid #22c55e', color: '#4ade80',
+          padding: '5px 12px', borderRadius: '6px', fontSize: '11px', fontWeight: 700, cursor: 'pointer'
+        }}>
+          ▶ Chạy quy trình
+        </button>
+        <span style={{ fontFamily: 'monospace', fontSize: '14px', color: '#38bdf8', fontWeight: 700 }}>{clock}</span>
+      </div>
+    </header>
+  );
+};
+</file>
+
+<file path="frontend/src/components/modals/ApprovalModal.tsx">
+// src/components/modals/ApprovalModal.tsx
+import React, { useEffect, useState } from 'react';
+
+interface Props {
+  pendingApproval: any;
+  initialContent: string;
+  onApprove: (editedContent: string) => void;
+}
+
+export const ApprovalModal: React.FC<Props> = ({ pendingApproval, initialContent, onApprove }) => {
+  const [content, setContent] = useState(initialContent);
+  useEffect(() => setContent(initialContent), [initialContent]);
+
+  return (
+    <div style={{
+      position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)',
+      width: '480px', background: '#0b1120', border: '2px solid #f59e0b',
+      borderRadius: '12px', padding: '18px', boxShadow: '0 25px 60px rgba(0,0,0,0.85)', zIndex: 40
+    }}>
+      <h3 style={{ fontSize: '15px', color: '#fbbf24', marginBottom: '6px' }}>⏸️ Cổng Kiểm Duyệt Ngữ Cảnh</h3>
+      <p style={{ fontSize: '12px', color: '#cbd5e1', marginBottom: '10px' }}>{pendingApproval.message}</p>
+      <textarea
+        rows={6}
+        value={content}
+        onChange={(e) => setContent(e.target.value)}
+        style={{
+          width: '100%', background: '#111827', color: '#f8fafc', border: '1px solid #334155',
+          borderRadius: '8px', padding: '10px', fontSize: '12px', fontFamily: 'monospace'
+        }}
+      />
+      <button
+        onClick={() => onApprove(content)}
+        style={{
+          marginTop: '12px', width: '100%', padding: '10px', background: '#22c55e',
+          color: '#052e16', fontWeight: 800, border: 'none', borderRadius: '8px', cursor: 'pointer'
+        }}
+      >✓ Phê duyệt & Cho phép Dev Studio chạy tiếp</button>
+    </div>
+  );
+};
+</file>
+
+<file path="frontend/src/components/modals/XRayPanel.tsx">
+import React from 'react';
+import { type AgentState, AGENT_META } from '../../types/office';
+
+interface Props {
+  agentId: string;
+  data: AgentState;
+  availableModels: string[];
+  artifacts: Record<string, string>;
+  onChangeModel: (agentId: string, newModel: string) => void;
+  onClose: () => void;
+}
+
+export const XRayPanel: React.FC<Props> = ({
+  agentId, data, availableModels, artifacts, onChangeModel, onClose
+}) => (
+  <div style={{
+    position: 'absolute', top: 16, right: 16, width: '350px', maxHeight: '80vh', overflowY: 'auto',
+    background: 'rgba(11, 17, 32, 0.96)', backdropFilter: 'blur(12px)',
+    border: '1px solid #38bdf8', borderRadius: '10px', padding: '14px', zIndex: 25
+  }}>
+    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px' }}>
+      <strong style={{ fontSize: '13px', color: '#38bdf8' }}>🔍 X-RAY: {AGENT_META[agentId]?.name.toUpperCase()}</strong>
+      <button onClick={onClose} style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer' }}>✕</button>
+    </div>
+
+    <div style={{ fontSize: '12px', display: 'flex', flexDirection: 'column', gap: '10px', color: '#cbd5e1' }}>
+      <div><strong>Khu vực:</strong> {data.zone}</div>
+
+      {/* Dropdown chọn Model nóng từ danh sách API Key */}
+      <div>
+        <label style={{ display: 'block', fontSize: '10px', color: '#94a3b8', fontWeight: 700, marginBottom: '4px' }}>
+          CHỌN MODEL THỰC THI (HOT-SWAP):
+        </label>
+        <select
+          value={data.current_model.split(' ')[0]}
+          onChange={(e) => onChangeModel(agentId, e.target.value)}
+          style={{
+            width: '100%', background: '#1e293b', color: '#fbbf24', border: '1px solid #475569',
+            borderRadius: '6px', padding: '6px 8px', fontSize: '12px', fontWeight: 600, outline: 'none'
+          }}
+        >
+          {availableModels.map((m) => (
+            <option key={m} value={m}>{m}</option>
+          ))}
+        </select>
+      </div>
+
+      <div><strong>Bộ nhớ Context:</strong> {data.context_tokens.toLocaleString()} / 16,000 tokens</div>
+
+      <div style={{ borderTop: '1px solid #1e293b', paddingTop: '8px' }}>
+        <div style={{ fontSize: '10px', color: '#94a3b8', fontWeight: 700, marginBottom: '6px' }}>
+          HỒ SƠ BÀN GIAO (ARTIFACTS):
+        </div>
+        {(data.active_artifacts || []).length > 0 ? (
+          data.active_artifacts.map((filename) => (
+            <details key={filename} style={{ marginBottom: '6px', background: '#111827', padding: '6px 8px', borderRadius: '6px', border: '1px solid #1e293b' }}>
+              <summary style={{ cursor: 'pointer', color: '#4ade80', fontSize: '11px', fontWeight: 600 }}>
+                📄 {filename}
+              </summary>
+              <pre style={{
+                marginTop: '6px', fontSize: '10px', color: '#cbd5e1', whiteSpace: 'pre-wrap',
+                maxHeight: '160px', overflowY: 'auto', background: '#070b14', padding: '6px', borderRadius: '4px'
+              }}>
+                {artifacts[filename] || 'Đang tải dữ liệu...'}
+              </pre>
+            </details>
+          ))
+        ) : (
+          <div style={{ color: '#64748b', fontSize: '11px' }}>Trống (Đã giải phóng bộ nhớ)</div>
+        )}
+      </div>
+    </div>
+  </div>
+);
+</file>
+
+<file path="frontend/src/components/scene3d/AgentAvatar.tsx">
+import React, { useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { Html } from '@react-three/drei';
+import * as THREE from 'three';
+import { type AgentState, ZONE_COORDS } from '../../types/office';
+
+interface Props {
+  id: string;
+  label: string;
+  data: AgentState;
+  isSelected: boolean;
+  onSelect: (id: string) => void;
+}
+
+export const AgentAvatar: React.FC<Props> = ({ id, label, data, isSelected, onSelect }) => {
+  const groupRef = useRef<THREE.Group>(null);
+  const tokenRatio = (data.context_tokens || 0) / 16000;
+  const auraColor = tokenRatio > 0.75 ? '#ef4444' : tokenRatio > 0.4 ? '#eab308' : '#22c55e';
+  const isWorking = data.status === 'WORKING';
+  const isWaiting = data.status === 'WAITING_APPROVAL';
+  const statusColor = isWorking ? '#eab308' : isWaiting ? '#f97316' : '#38bdf8';
+
+  useFrame((_, delta) => {
+    if (!groupRef.current) return;
+    const base = ZONE_COORDS[data.zone] || [0, 0, 0];
+    groupRef.current.position.lerp(new THREE.Vector3(base[0], 0, base[2] + 0.55), delta * 3.5);
+  });
+
+  return (
+    <group ref={groupRef} onClick={(e) => { e.stopPropagation(); onSelect(id); }}>
+      <mesh position={[0, 0.65, 0]} castShadow>
+        <capsuleGeometry args={[0.24, 0.55, 8, 16]} />
+        <meshStandardMaterial color={isWorking ? '#f59e0b' : isWaiting ? '#ef4444' : '#64748b'} />
+      </mesh>
+      <mesh position={[0, 1.25, 0]} castShadow>
+        <sphereGeometry args={[0.2, 16, 16]} />
+        <meshStandardMaterial color="#fde68a" />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]}>
+        <ringGeometry args={[0.38, isSelected ? 0.62 : 0.5, 32]} />
+        <meshBasicMaterial color={isSelected ? '#38bdf8' : auraColor} side={THREE.DoubleSide} />
+      </mesh>
+      <Html position={[0, 1.75, 0]} center distanceFactor={13}>
+        <div style={{
+          background: 'rgba(10, 15, 28, 0.92)', border: `1.5px solid ${isSelected ? '#38bdf8' : statusColor}`,
+          borderRadius: '6px', padding: '3px 8px', color: '#f8fafc', fontSize: '11px',
+          whiteSpace: 'nowrap', pointerEvents: 'none', textAlign: 'center'
+        }}>
+          <div style={{ fontWeight: 700, color: statusColor }}>{label}</div>
+          <div style={{ fontSize: '9px', color: '#94a3b8' }}>
+            {isWorking ? '⚡ Đang làm' : isWaiting ? '⏸ Chờ duyệt' : '● Sẵn sàng'} • {data.context_tokens}t
+          </div>
+        </div>
+      </Html>
+    </group>
+  );
+};
+</file>
+
+<file path="frontend/src/components/scene3d/DepartmentRoom.tsx">
+import { Text, RoundedBox } from '@react-three/drei';
+
+export const DepartmentRoom = ({ position, size, floorColor, borderColor, title, desks = [] }: any) => {
+  const [w, d] = size;
+  const wallHeight = 0.55;
+
+  return (
+    <group position={position}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]} receiveShadow>
+        <planeGeometry args={[w, d]} />
+        <meshStandardMaterial color={floorColor} />
+      </mesh>
+      <mesh position={[0, wallHeight / 2, -d / 2]} receiveShadow castShadow>
+        <boxGeometry args={[w, wallHeight, 0.12]} />
+        <meshStandardMaterial color="#334155" />
+      </mesh>
+      <mesh position={[-w / 2, wallHeight / 2, 0]} receiveShadow castShadow>
+        <boxGeometry args={[0.12, wallHeight, d]} />
+        <meshStandardMaterial color="#334155" />
+      </mesh>
+      <mesh position={[w / 2, wallHeight / 2, 0]} receiveShadow castShadow>
+        <boxGeometry args={[0.12, wallHeight, d]} />
+        <meshStandardMaterial color="#334155" />
+      </mesh>
+      <mesh position={[-w / 2 + 1.3, 0.03, -d / 2 + 0.35]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[2.3, 0.42]} />
+        <meshBasicMaterial color={borderColor} />
+      </mesh>
+      <Text position={[-w / 2 + 1.3, 0.04, -d / 2 + 0.35]} rotation={[-Math.PI / 2, 0, 0]} fontSize={0.2} color="#ffffff" fontWeight="bold">
+        {title}
+      </Text>
+
+      {desks.map((deskPos: [number, number], idx: number) => (
+        <group key={idx} position={[deskPos[0], 0, deskPos[1]]}>
+          <RoundedBox args={[1.4, 0.08, 0.7]} radius={0.02} position={[0, 0.55, 0]} castShadow>
+            <meshStandardMaterial color="#cbd5e1" />
+          </RoundedBox>
+          <mesh position={[-0.6, 0.27, 0]}><boxGeometry args={[0.06, 0.54, 0.6]} /><meshStandardMaterial color="#475569" /></mesh>
+          <mesh position={[0.6, 0.27, 0]}><boxGeometry args={[0.06, 0.54, 0.6]} /><meshStandardMaterial color="#475569" /></mesh>
+          <mesh position={[0, 0.78, -0.15]} castShadow><boxGeometry args={[0.65, 0.38, 0.04]} /><meshStandardMaterial color="#0f172a" /></mesh>
+          <mesh position={[0, 0.78, -0.125]}><planeGeometry args={[0.58, 0.31]} /><meshBasicMaterial color="#38bdf8" /></mesh>
+        </group>
+      ))}
+    </group>
+  );
+};
+</file>
+
+<file path="frontend/src/components/scene3d/OfficeScene.tsx">
+import React from 'react';
+import { Canvas } from '@react-three/fiber';
+import { OrbitControls } from '@react-three/drei';
+import { type AgentState, AGENT_META } from '../../types/office';
+import { DepartmentRoom } from './DepartmentRoom';
+import { AgentAvatar } from './AgentAvatar';
+import { WallMonitor } from './WallMonitor';
+
+interface Props {
+  agents: Record<string, AgentState>;
+  logs: string[];
+  totalTokens: number;
+  selectedAgent: string | null;
+  onSelectAgent: (id: string | null) => void;
+}
+
+export const OfficeScene: React.FC<Props> = ({ agents, logs, totalTokens, selectedAgent, onSelectAgent }) => (
+  <Canvas shadows camera={{ position: [0, 9.5, 11.5], fov: 42 }} onPointerMissed={() => onSelectAgent(null)}>
+    <color attach="background" args={['#070b14']} />
+    <fog attach="fog" args={['#070b14', 18, 35]} />
+    <ambientLight intensity={0.75} />
+    <directionalLight position={[8, 14, 10]} intensity={1.3} castShadow />
+
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]} receiveShadow>
+      <planeGeometry args={[18, 11]} />
+      <meshStandardMaterial color="#111827" />
+    </mesh>
+    <mesh position={[0, 0.4, -5.5]}><boxGeometry args={[18, 0.8, 0.2]} /><meshStandardMaterial color="#1e293b" /></mesh>
+
+    <WallMonitor agents={agents} logs={logs} totalTokens={totalTokens} />
+
+    <DepartmentRoom position={[-5.5, 0, -2.2]} size={[3.4, 3.2]} floorColor="#2e261f" borderColor="#d97706" title="PHÒNG GIÁM ĐỐC" desks={[[0, -0.2]]} />
+    <DepartmentRoom position={[-1.8, 0, -2.2]} size={[3.6, 3.2]} floorColor="#1e293b" borderColor="#0284c7" title="PHÒNG R&D / XU HƯỚNG" desks={[[0, -0.2]]} />
+    <DepartmentRoom position={[3.2, 0, -2.2]} size={[5.8, 3.2]} floorColor="#172554" borderColor="#2563eb" title="PHÒNG KỸ THUẬT & DEV" desks={[[0, -0.2], [1.8, -0.2]]} />
+    <DepartmentRoom position={[-3.5, 0, 2.0]} size={[7.4, 3.6]} floorColor="#2e1065" borderColor="#9333ea" title="XƯỞNG SẢN XUẤT VIDEO AI" desks={[[0, -0.3], [2.1, -0.3]]} />
+    <DepartmentRoom position={[3.2, 0, 2.0]} size={[5.8, 3.6]} floorColor="#1f2937" borderColor="#4b5563" title="KHU THƯ GIÃN & HỌP" desks={[]} />
+
+    {Object.entries(agents).map(([id, data]) => (
+      <AgentAvatar key={id} id={id} label={AGENT_META[id]?.name || id} data={data} isSelected={selectedAgent === id} onSelect={onSelectAgent} />
+    ))}
+
+    <OrbitControls target={[0, 0.5, -0.5]} maxPolarAngle={Math.PI / 2.25} minDistance={6} maxDistance={22} />
+  </Canvas>
+);
+</file>
+
+<file path="frontend/src/components/scene3d/WallMonitor.tsx">
+import React from 'react';
+import { Html, RoundedBox } from '@react-three/drei';
+import { type AgentState } from '../../types/office';
+
+export const WallMonitor: React.FC<{ agents: Record<string, AgentState>; logs: string[]; totalTokens: number }> = ({
+  agents, logs, totalTokens
+}) => (
+  <group position={[0, 3.1, -5.2]} rotation={[0.08, 0, 0]}>
+    <RoundedBox args={[14.5, 4.4, 0.2]} radius={0.08}>
+      <meshStandardMaterial color="#0f172a" metalness={0.6} roughness={0.2} />
+    </RoundedBox>
+    <mesh position={[0, 2.22, 0.05]}>
+      <boxGeometry args={[14.5, 0.06, 0.15]} />
+      <meshBasicMaterial color="#d946ef" />
+    </mesh>
+    <Html transform distanceFactor={7.2} position={[0, 0, 0.12]}>
+      <div style={{
+        width: '960px', height: '280px', background: 'linear-gradient(180deg, #0b1120 0%, #090d16 100%)',
+        border: '1px solid #334155', borderRadius: '8px', padding: '14px 20px', color: '#e2e8f0',
+        display: 'flex', flexDirection: 'column', justifyContent: 'space-between', userSelect: 'none'
+      }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #1e293b', paddingBottom: '8px' }}>
+          <span style={{ fontWeight: 800, color: '#f472b6', fontSize: '15px' }}>■ TRUNG TÂM GIÁM SÁT</span>
+          <div style={{ display: 'flex', gap: '28px', fontSize: '12px' }}>
+            <div>ĐANG LÀM: <strong style={{ color: '#facc15', fontSize: '15px' }}>{Object.values(agents).filter((a) => a.status === 'WORKING').length}</strong></div>
+            <div>TOKEN ĐÃ DÙNG: <strong style={{ color: '#38bdf8', fontSize: '15px' }}>{totalTokens.toLocaleString()}</strong></div>
+            <div style={{ color: '#38bdf8', fontFamily: 'monospace', fontSize: '15px', fontWeight: 700 }}>LIVE SYNC</div>
+          </div>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.2fr', gap: '20px', flex: 1, paddingTop: '10px', overflow: 'hidden' }}>
+          <div>
+            <div style={{ fontSize: '11px', color: '#94a3b8', fontWeight: 700, marginBottom: '8px' }}>NHIỆM VỤ ĐÃ GIAO</div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              {Object.entries(agents).map(([key, ag]) => (
+                <div key={key} style={{ display: 'flex', justifyContent: 'space-between', background: 'rgba(30,41,59,0.5)', padding: '5px 10px', borderRadius: '4px', fontSize: '12px' }}>
+                  <span style={{ color: '#38bdf8', fontWeight: 600 }}>{key.toUpperCase()}</span>
+                  <span style={{ color: '#cbd5e1', maxWidth: '210px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{ag.current_task}</span>
+                  <span style={{ padding: '2px 6px', borderRadius: '4px', fontSize: '10px', fontWeight: 700, background: ag.status === 'WORKING' ? '#854d0e' : '#065f46', color: ag.status === 'WORKING' ? '#fef08a' : '#6ee7b7' }}>{ag.status}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div style={{ borderLeft: '1px solid #1e293b', paddingLeft: '16px' }}>
+            <div style={{ fontSize: '11px', color: '#94a3b8', fontWeight: 700, marginBottom: '8px' }}>HOẠT ĐỘNG TRỰC TIẾP</div>
+            <div style={{ fontFamily: 'monospace', fontSize: '11px', display: 'flex', flexDirection: 'column', gap: '4px', color: '#94a3b8' }}>
+              {logs.slice(-6).map((log, i) => (
+                <div key={i} style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}><span style={{ color: '#38bdf8' }}>›</span> {log}</div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </Html>
+  </group>
+);
+</file>
+
+<file path="frontend/src/hooks/useOfficeSocket.ts">
+import { useEffect, useRef, useState } from 'react';
+import { type AgentState, AGENT_META } from '../types/office';
+
+const INITIAL_AGENTS: Record<string, AgentState> = {
+    ceo: { zone: 'CEO_OFFICE', status: 'IDLE', current_model: 'claude-3-5-sonnet', context_tokens: 0, current_task: 'Sẵn sàng nhận lệnh', active_artifacts: [] },
+    trend_hunter: { zone: 'RND_LAB', status: 'IDLE', current_model: 'gemini-2.5-flash', context_tokens: 0, current_task: 'Chờ phân công', active_artifacts: [] },
+    media_director: { zone: 'MEDIA_STUDIO', status: 'IDLE', current_model: 'gpt-4o-mini', context_tokens: 0, current_task: 'Chờ phân công', active_artifacts: [] },
+    fullstack_dev: { zone: 'DEV_STUDIO', status: 'IDLE', current_model: 'claude-3-5-sonnet', context_tokens: 0, current_task: 'Chờ phân công', active_artifacts: [] },
+};
+
+export function useOfficeSocket(url: string) {
+    const wsRef = useRef<WebSocket | null>(null);
+    const [connected, setConnected] = useState(false);
+    const [agents, setAgents] = useState<Record<string, AgentState>>(INITIAL_AGENTS);
+    const [artifacts, setArtifacts] = useState<Record<string, string>>({});
+    const [totalTokens, setTotalTokens] = useState(0);
+    const [costUsd, setCostUsd] = useState(0);
+    const [tasksCompleted, setTasksCompleted] = useState(0);
+    const [pendingApproval, setPendingApproval] = useState<any>(null);
+    const [logs, setLogs] = useState<string[]>([
+        '[Hệ thống] Khởi tạo không gian Agent HQ thành công.',
+        '[Hệ thống] Đã bật chế độ cô lập ngữ cảnh theo từng phòng ban.'
+    ]);
+
+    const [availableModels, setAvailableModels] = useState<string[]>([
+        'gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-4-hydrogen', 'gemini-4-carbon', 'gemini-4-argon', 'gemini-4-neon'
+    ]);
+
+    useEffect(() => {
+        fetch('http://localhost:8000/api/models')
+            .then((res) => res.json())
+            .then((data) => { if (data.models?.length) setAvailableModels(data.models); })
+            .catch(() => { });
+    }, []);
+
+    useEffect(() => {
+        const ws = new WebSocket(url);
+        ws.onopen = () => {
+            setConnected(true);
+            setLogs((prev) => [...prev, '[WebSocket] Đã kết nối máy chủ điều phối LangGraph.']);
+        };
+        ws.onerror = () => {
+            setLogs((prev) => [...prev.slice(-15), '[Lỗi WebSocket] Không thể kết nối tới ws://localhost:8000. Hãy kiểm tra backend đã chạy chưa.']);
+        };
+        ws.onclose = () => {
+            setConnected(false);
+            setLogs((prev) => [...prev.slice(-15), '[WebSocket] Mất kết nối tới máy chủ backend.']);
+        };
+        ws.onmessage = (event) => {
+            const msg = JSON.parse(event.data);
+            if (msg.type === 'ERROR') {
+                setLogs((prev) => [...prev.slice(-15), `[Lỗi Backend] ${msg.message}`]);
+                return;
+            }
+            if (msg.type === 'MODEL_UPDATED') {
+                setAgents((prev) => ({
+                    ...prev,
+                    [msg.agent_id]: { ...prev[msg.agent_id], current_model: msg.model }
+                }));
+                setLogs((prev) => [...prev.slice(-15), `[Cấu hình] Đã đổi model của ${AGENT_META[msg.agent_id]?.name} sang ${msg.model}`]);
+            }
+            if (msg.type === 'STATE_UPDATE') {
+                const p = msg.payload;
+                setAgents(p.ui_agents);
+                setArtifacts(p.artifacts);
+                setTotalTokens(p.total_tokens);
+                setCostUsd(p.cost_usd);
+                setPendingApproval(p.pending_approval);
+
+                Object.entries(p.ui_agents).forEach(([id, ag]: [string, any]) => {
+                    if (ag.status === 'WORKING') {
+                        setLogs((prev) => [...prev.slice(-15), `[${AGENT_META[id]?.name || id}] ${ag.current_task}...`]);
+                    }
+                });
+
+                if (!p.pending_approval && Object.values(p.ui_agents).every((a: any) => a.status === 'IDLE') && p.total_tokens > 0) {
+                    setTasksCompleted((c) => c + 1);
+                    setLogs((prev) => [...prev.slice(-15), '[Hoàn tất] Đã xuất toàn bộ hồ sơ bàn giao sạch!']);
+                }
+            }
+        };
+        wsRef.current = ws;
+        return () => ws.close();
+    }, [url]);
+
+    const startMission = (prompt: string) => {
+        if (!wsRef.current || wsRef.current.readyState !== WebSocket.OPEN || !prompt.trim()) return;
+        setLogs((prev) => [...prev, `[Giám đốc] Giao việc: "${prompt}"`]);
+        wsRef.current.send(JSON.stringify({ action: 'START_MISSION', prompt }));
+    };
+
+    const approveAndResume = (editedArtifacts: Record<string, string>) => {
+        if (!wsRef.current || wsRef.current.readyState !== WebSocket.OPEN) return;
+        setLogs((prev) => [...prev, '[Giám đốc] Đã duyệt kịch bản & mở khóa Dev Studio.']);
+        wsRef.current.send(JSON.stringify({
+            action: 'APPROVE_AND_RESUME',
+            edited_artifacts: editedArtifacts
+        }));
+    };
+    const changeAgentModel = (agentId: string, model: string) => {
+        setAgents((prev) => ({
+            ...prev,
+            [agentId]: { ...prev[agentId], current_model: model }
+        }));
+        if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+            wsRef.current.send(JSON.stringify({ action: 'SET_AGENT_MODEL', agent_id: agentId, model }));
+        }
+    };
+    return {
+        connected, agents, artifacts, totalTokens, costUsd,
+        tasksCompleted, pendingApproval, logs, startMission, approveAndResume, availableModels, changeAgentModel
+    };
+}
+</file>
+
+<file path="frontend/src/types/office.ts">
+export interface AgentState {
+  zone: string;
+  status: 'IDLE' | 'WORKING' | 'MOVING' | 'WAITING_APPROVAL';
+  current_model: string;
+  context_tokens: number;
+  current_task: string;
+  active_artifacts: string[];
+}
+
+export interface AgentMetadata {
+  name: string;
+  role: string;
+  color: string;
+}
+
+export const AGENT_META: Record<string, AgentMetadata> = {
+  ceo: { name: 'Giám đốc', role: 'Phân rã chỉ thị & điều phối ngân sách token', color: '#f59e0b' },
+  trend_hunter: { name: 'NC Xu hướng', role: 'Quét tin tức thị trường & nén insight', color: '#38bdf8' },
+  media_director: { name: 'Đạo diễn Video', role: 'Viết kịch bản phân cảnh & prompt AI', color: '#c084fc' },
+  fullstack_dev: { name: 'Lập trình viên', role: 'Thiết kế kiến trúc & sinh mã nguồn sạch', color: '#4ade80' },
+};
+
+export const ZONE_COORDS: Record<string, [number, number, number]> = {
+  CEO_OFFICE: [-5.5, 0, -1.8],
+  RND_LAB: [-1.8, 0, -1.8],
+  MEDIA_STUDIO: [-3.5, 0, 2.2],
+  DEV_STUDIO: [3.2, 0, -1.8],
+};
+</file>
+
+<file path="frontend/src/App.css">
+.counter {
+  font-size: 16px;
+  padding: 5px 10px;
+  border-radius: 5px;
+  color: var(--accent);
+  background: var(--accent-bg);
+  border: 2px solid transparent;
+  transition: border-color 0.3s;
+  margin-bottom: 24px;
+
+  &:hover {
+    border-color: var(--accent-border);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.hero {
+  position: relative;
+
+  .base,
+  .framework,
+  .vite {
+    inset-inline: 0;
+    margin: 0 auto;
+  }
+
+  .base {
+    width: 170px;
+    position: relative;
+    z-index: 0;
+  }
+
+  .framework,
+  .vite {
+    position: absolute;
+  }
+
+  .framework {
+    z-index: 1;
+    top: 34px;
+    height: 28px;
+    transform: perspective(2000px) rotateZ(300deg) rotateX(44deg) rotateY(39deg)
+      scale(1.4);
+  }
+
+  .vite {
+    z-index: 0;
+    top: 107px;
+    height: 26px;
+    width: auto;
+    transform: perspective(2000px) rotateZ(300deg) rotateX(40deg) rotateY(39deg)
+      scale(0.8);
+  }
+}
+
+#center {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  place-content: center;
+  place-items: center;
+  flex-grow: 1;
+
+  @media (max-width: 1024px) {
+    padding: 32px 20px 24px;
+    gap: 18px;
+  }
+}
+
+#next-steps {
+  display: flex;
+  border-top: 1px solid var(--border);
+  text-align: left;
+
+  & > div {
+    flex: 1 1 0;
+    padding: 32px;
+    @media (max-width: 1024px) {
+      padding: 24px 20px;
+    }
+  }
+
+  .icon {
+    margin-bottom: 16px;
+    width: 22px;
+    height: 22px;
+  }
+
+  @media (max-width: 1024px) {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+#docs {
+  border-right: 1px solid var(--border);
+
+  @media (max-width: 1024px) {
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+#next-steps ul {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  gap: 8px;
+  margin: 32px 0 0;
+
+  .logo {
+    height: 18px;
+  }
+
+  a {
+    color: var(--text-h);
+    font-size: 16px;
+    border-radius: 6px;
+    background: var(--social-bg);
+    display: flex;
+    padding: 6px 12px;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    transition: box-shadow 0.3s;
+
+    &:hover {
+      box-shadow: var(--shadow);
+    }
+    .button-icon {
+      height: 18px;
+      width: 18px;
+    }
+  }
+
+  @media (max-width: 1024px) {
+    margin-top: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+
+    li {
+      flex: 1 1 calc(50% - 8px);
+    }
+
+    a {
+      width: 100%;
+      justify-content: center;
+      box-sizing: border-box;
+    }
+  }
+}
+
+#spacer {
+  height: 88px;
+  border-top: 1px solid var(--border);
+  @media (max-width: 1024px) {
+    height: 48px;
+  }
+}
+
+.ticks {
+  position: relative;
+  width: 100%;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    top: -4.5px;
+    border: 5px solid transparent;
+  }
+
+  &::before {
+    left: 0;
+    border-left-color: var(--border);
+  }
+  &::after {
+    right: 0;
+    border-right-color: var(--border);
+  }
+}
+</file>
+
+<file path="frontend/src/App.tsx">
+import React, { useState } from 'react';
+import { useOfficeSocket } from './hooks/useOfficeSocket';
+import { TopHeader } from './components/layout/TopHeader';
+import { AgentSidebar } from './components/layout/AgentSidebar';
+import { CommandBar } from './components/layout/CommandBar';
+import { OfficeScene } from './components/scene3d/OfficeScene';
+import { XRayPanel } from './components/modals/XRayPanel';
+import { ApprovalModal } from './components/modals/ApprovalModal';
+
+export default function App() {
+  const [prompt, setPrompt] = useState('Phân tích xu hướng AI Agent 2026, viết kịch bản video 60s và tạo landing page');
+  const [selectedAgent, setSelectedAgent] = useState<string | null>(null);
+
+  const {
+    connected, agents, artifacts, totalTokens, costUsd,
+    tasksCompleted, pendingApproval, logs, startMission, approveAndResume
+  } = useOfficeSocket('ws://localhost:8000/ws/office/room_1');
+
+  const workingCount = Object.values(agents).filter((a) => a.status === 'WORKING' || a.status === 'WAITING_APPROVAL').length;
+
+  return (
+    <div style={{ width: '100vw', height: '100vh', display: 'flex', flexDirection: 'column', background: '#070b14' }}>
+      <TopHeader
+        connected={connected}
+        workingCount={workingCount}
+        tasksCompleted={tasksCompleted}
+        totalTokens={totalTokens}
+        costUsd={costUsd}
+        onRunDefault={() => startMission(prompt)}
+      />
+
+      <div style={{ flex: 1, display: 'flex', position: 'relative', overflow: 'hidden' }}>
+        <AgentSidebar agents={agents} selectedAgent={selectedAgent} onSelectAgent={setSelectedAgent} />
+
+        <main style={{ flex: 1, position: 'relative' }}>
+          <OfficeScene
+            agents={agents}
+            logs={logs}
+            totalTokens={totalTokens}
+            selectedAgent={selectedAgent}
+            onSelectAgent={setSelectedAgent}
+          />
+
+          {selectedAgent && agents[selectedAgent] && (
+            <XRayPanel agentId={selectedAgent} data={agents[selectedAgent]} onClose={() => setSelectedAgent(null)} availableModels={[]} artifacts={undefined} onChangeModel={function (agentId: string, newModel: string): void {
+              throw new Error('Function not implemented.');
+            } } />
+          )}
+
+          {pendingApproval && (
+            <ApprovalModal
+              pendingApproval={pendingApproval}
+              initialContent={artifacts['storyboard.json'] || ''}
+              onApprove={(edited) => approveAndResume({ ...artifacts, 'storyboard.json': edited })}
+            />
+          )}
+
+          <CommandBar prompt={prompt} connected={connected} onChange={setPrompt} onSubmit={() => startMission(prompt)} />
+        </main>
+      </div>
+    </div>
+  );
+}
+</file>
+
+<file path="frontend/src/index.css">
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body, #root {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background-color: #070b14;
+  color: #e2e8f0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Custom scrollbar tinh gọn cho Sidebar & Logs */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.4);
+}
+::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 4px;
+}
+</file>
+
+<file path="frontend/src/main.tsx">
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import './index.css'
+import App from './App.tsx'
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+)
+</file>
+
+<file path="frontend/.gitignore">
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+</file>
+
+<file path="frontend/eslint.config.js">
+import js from '@eslint/js'
+import globals from 'globals'
+import reactHooks from 'eslint-plugin-react-hooks'
+import reactRefresh from 'eslint-plugin-react-refresh'
+import tseslint from 'typescript-eslint'
+import { defineConfig, globalIgnores } from 'eslint/config'
+
+export default defineConfig([
+  globalIgnores(['dist']),
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [
+      js.configs.recommended,
+      tseslint.configs.recommended,
+      reactHooks.configs.flat.recommended,
+      reactRefresh.configs.vite,
+    ],
+    languageOptions: {
+      globals: globals.browser,
+    },
+  },
+])
+</file>
+
+<file path="frontend/index.html">
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>frontend</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+</file>
+
+<file path="frontend/package.json">
+{
+  "name": "frontend",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "eslint .",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "@types/three": "^0.187.0",
+    "lucide-react": "^1.85.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/devtools": "^0.8.3",
+    "@vitejs/devtools-rolldown": "^0.8.3",
+    "@vitejs/devtools-vite": "^0.8.3",
+    "@vitejs/plugin-react": "^6.3.0",
+    "eslint": "^10.15.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.14.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.73.0",
+    "vite": "^8.4.0"
+  }
+}
+</file>
+
+<file path="frontend/README.md">
+# React + TypeScript + Vite
+
+This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+
+Currently, two official plugins are available:
+
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+
+## React Compiler
+
+The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+
+## Expanding the ESLint configuration
+
+If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+
+```js
+export default defineConfig([
+  globalIgnores(['dist']),
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [
+      // Other configs...
+
+      // Remove tseslint.configs.recommended and replace with this
+      tseslint.configs.recommendedTypeChecked,
+      // Alternatively, use this for stricter rules
+      tseslint.configs.strictTypeChecked,
+      // Optionally, add this for stylistic rules
+      tseslint.configs.stylisticTypeChecked,
+
+      // Other configs...
+    ],
+    languageOptions: {
+      parserOptions: {
+        project: ['./tsconfig.node.json', './tsconfig.app.json'],
+        tsconfigRootDir: import.meta.dirname,
+      },
+      // other options...
+    },
+  },
+])
+
+```
+
+You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+
+```js
+// eslint.config.js
+import reactX from 'eslint-plugin-react-x'
+import reactDom from 'eslint-plugin-react-dom'
+
+export default defineConfig([
+  globalIgnores(['dist']),
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [
+      // Other configs...
+      // Enable lint rules for React
+      reactX.configs['recommended-typescript'],
+      // Enable lint rules for React DOM
+      reactDom.configs.recommended,
+    ],
+    languageOptions: {
+      parserOptions: {
+        project: ['./tsconfig.node.json', './tsconfig.app.json'],
+        tsconfigRootDir: import.meta.dirname,
+      },
+      // other options...
+    },
+  },
+])
+
+```
+</file>
+
+<file path="frontend/tsconfig.app.json">
+{
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
+    "target": "es2023",
+    "lib": ["ES2023", "DOM"],
+    "module": "esnext",
+    "types": ["vite/client"],
+    "allowArbitraryExtensions": true,
+    "skipLibCheck": true,
+
+    /* Bundler mode */
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "jsx": "react-jsx",
+
+    /* Linting */
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "erasableSyntaxOnly": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": ["src"]
+}
+</file>
+
+<file path="frontend/tsconfig.json">
+{
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.app.json" },
+    { "path": "./tsconfig.node.json" }
+  ]
+}
+</file>
+
+<file path="frontend/tsconfig.node.json">
+{
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
+    "target": "es2023",
+    "lib": ["ES2023"],
+    "types": ["node"],
+    "skipLibCheck": true,
+
+    /* Bundler mode */
+    "module": "nodenext",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+
+    /* Linting */
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "erasableSyntaxOnly": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": ["vite.config.ts"]
+}
+</file>
+
+<file path="frontend/vite.config.ts">
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+// https://vite.dev/config/
+export default defineConfig({
+  devtools: {
+    // Remove this `apply` property to enable devtools for build as well
+    apply: 'serve',
+  },
+  plugins: [react()],
+})
+</file>
+
+<file path=".gitignore">
+# Environment variables
+.env
+**/.env
+*.env.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# Node / Frontend
+node_modules/
+dist/
+dist-ssr/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+</file>
+
+<file path="requirements.txt">
+
+</file>
+
+</files>

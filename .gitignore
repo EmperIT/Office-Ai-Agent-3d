@@ -20,3 +20,7 @@ dist-ssr/
 Thumbs.db
 .vscode/
 .idea/
+
+# Runtime artifacts & local browser session
+backend/artifacts/
+backend/browser_profile/
