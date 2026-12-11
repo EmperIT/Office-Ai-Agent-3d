@@ -1,70 +1,161 @@
-import React, { useMemo, useRef } from 'react';
+import React, { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Line, RoundedBox, Text } from '@react-three/drei';
 import * as THREE from 'three';
-import { type AgentState } from '../../types/office';
+import { type AgentState, type ControlMode } from '../../types/office';
 
 interface Props {
   agents: Record<string, AgentState>;
   pipeline: string[];
+  controlMode: ControlMode;
   totalTokens: number;
   costUsd: number;
+  qaScore: number;
+  warningsCount: number;
+  completedMissions: number;
   logs: string[];
 }
 
-interface StationDef {
-  id: string;
-  stepKey: string;
-  label: string;
-  color: string;
-  x: number;
-}
-
-const STATIONS: StationDef[] = [
-  { id: 'ceo', stepKey: 'ceo', label: 'CEO', color: '#f59e0b', x: -4.95 },
-  { id: 'trend_hunter', stepKey: 'rnd_research', label: 'R&D LAB', color: '#38bdf8', x: -1.65 },
-  { id: 'media_director', stepKey: 'media_storyboard', label: 'MEDIA STUDIO', color: '#c084fc', x: 1.65 },
-  { id: 'fullstack_dev', stepKey: 'dev_studio', label: 'DEV STUDIO', color: '#4ade80', x: 4.95 },
-];
-
-const CARD_W = 2.24;
-const CARD_H = 1.06;
-const FLOW_Y = 0.72;
-
-type FlowNodeState = 'SKIPPED' | 'WORKING' | 'WAITING' | 'DONE' | 'READY';
+type NodeState = 'READY' | 'WORKING' | 'WAITING' | 'DONE' | 'SKIPPED';
 
 const FlowParticles: React.FC<{
-  fromX: number;
-  toX: number;
-  isBypass: boolean;
+  from: [number, number, number];
+  to: [number, number, number];
   color: string;
-}> = ({ fromX, toX, isBypass, color }) => {
-  const particleRefs = useRef<Array<THREE.Mesh | null>>([null, null, null]);
+}> = ({ from, to, color }) => {
+  const refs = useRef<Array<THREE.Mesh | null>>([null, null]);
 
   useFrame(({ clock }) => {
-    const tBase = clock.elapsedTime * 0.95;
-    particleRefs.current.forEach((mesh, idx) => {
+    const t = clock.elapsedTime * 1.1;
+    refs.current.forEach((mesh, idx) => {
       if (!mesh) return;
-      const progress = (tBase + idx / 3) % 1;
-      const x = THREE.MathUtils.lerp(fromX, toX, progress);
-      const y = isBypass ? FLOW_Y + Math.sin(progress * Math.PI) * 0.68 : FLOW_Y;
-      mesh.position.set(x, y, 0.185);
+      const p = (t + idx * 0.5) % 1;
+      mesh.position.set(
+        THREE.MathUtils.lerp(from[0], to[0], p),
+        THREE.MathUtils.lerp(from[1], to[1], p),
+        from[2] + 0.02
+      );
     });
   });
 
   return (
     <group>
-      {[0, 1, 2].map((idx) => (
+      {[0, 1].map((idx) => (
         <mesh
           key={idx}
           ref={(el) => {
-            particleRefs.current[idx] = el;
+            refs.current[idx] = el;
           }}
         >
-          <sphereGeometry args={[0.065, 12, 12]} />
-          <meshStandardMaterial color={color} emissive={color} emissiveIntensity={2.4} />
+          <sphereGeometry args={[0.055, 10, 10]} />
+          <meshStandardMaterial color={color} emissive={color} emissiveIntensity={2.2} />
         </mesh>
       ))}
+    </group>
+  );
+};
+
+function getAgentNodeState(ag?: AgentState, skipped = false): NodeState {
+  if (skipped) return 'SKIPPED';
+  if (!ag) return 'READY';
+  if (ag.status === 'WORKING' || ag.status === 'MOVING') return 'WORKING';
+  if (ag.status === 'WAITING_APPROVAL') return 'WAITING';
+  if ((ag.active_artifacts?.length || 0) > 0 || (ag.context_tokens || 0) > 0) return 'DONE';
+  return 'READY';
+}
+
+function getStateColor(st: NodeState, accent: string): string {
+  if (st === 'WORKING') return '#22d3ee';
+  if (st === 'WAITING') return '#fb923c';
+  if (st === 'DONE') return '#4ade80';
+  if (st === 'SKIPPED') return '#475569';
+  return accent;
+}
+
+const FlowNodeCard: React.FC<{
+  x: number;
+  y: number;
+  w?: number;
+  h?: number;
+  title: string;
+  subtitle: string;
+  state: NodeState;
+  accent: string;
+  gateLabel?: string;
+}> = ({ x, y, w = 1.95, h = 0.78, title, subtitle, state, accent, gateLabel }) => {
+  const borderColor = getStateColor(state, accent);
+  const isLit = state === 'WORKING' || state === 'WAITING' || state === 'DONE';
+  const bg =
+    state === 'DONE'
+      ? '#062619'
+      : state === 'WORKING'
+        ? '#0c2340'
+        : state === 'WAITING'
+          ? '#331a08'
+          : '#0f1c33';
+  const opacity = state === 'SKIPPED' ? 0.35 : 1;
+
+  return (
+    <group position={[x, y, 0.14]}>
+      <RoundedBox args={[w + 0.06, h + 0.06, 0.02]} radius={0.05} position={[0, 0, -0.005]}>
+        <meshStandardMaterial
+          color={borderColor}
+          emissive={isLit ? borderColor : '#000000'}
+          emissiveIntensity={state === 'WORKING' ? 1.7 : state === 'WAITING' ? 1.3 : 0.65}
+          transparent
+          opacity={opacity}
+        />
+      </RoundedBox>
+      <RoundedBox args={[w, h, 0.024]} radius={0.04}>
+        <meshStandardMaterial color={bg} transparent opacity={opacity} />
+      </RoundedBox>
+
+      {/* Status LED */}
+      <mesh position={[-w / 2 + 0.16, h / 2 - 0.18, 0.018]}>
+        <sphereGeometry args={[0.048, 10, 10]} />
+        <meshStandardMaterial
+          color={borderColor}
+          emissive={borderColor}
+          emissiveIntensity={1.6}
+        />
+      </mesh>
+
+      <Text
+        position={[-w / 2 + 0.27, h / 2 - 0.18, 0.02]}
+        anchorX="left"
+        anchorY="middle"
+        fontSize={0.125}
+        color="#f8fafc"
+        maxWidth={w - 0.34}
+      >
+        {title}
+      </Text>
+
+      <Text
+        position={[0, -0.14, 0.02]}
+        anchorX="center"
+        anchorY="middle"
+        fontSize={0.1}
+        color={state === 'READY' ? '#94a3b8' : borderColor}
+        maxWidth={w - 0.16}
+      >
+        {subtitle}
+      </Text>
+
+      {gateLabel && (
+        <group position={[0, -h / 2 - 0.12, 0.02]}>
+          <RoundedBox args={[1.15, 0.2, 0.015]} radius={0.03}>
+            <meshStandardMaterial
+              color={state === 'WAITING' ? '#ea580c' : '#92400e'}
+              emissive={state === 'WAITING' ? '#f97316' : '#000000'}
+              emissiveIntensity={0.8}
+            />
+          </RoundedBox>
+          <Text position={[0, 0, 0.012]} fontSize={0.085} color="#fef3c7">
+            {gateLabel}
+          </Text>
+        </group>
+      )}
     </group>
   );
 };
@@ -72,395 +163,217 @@ const FlowParticles: React.FC<{
 export const WallMonitor: React.FC<Props> = ({
   agents,
   pipeline,
+  controlMode,
   totalTokens,
   costUsd,
+  qaScore,
+  warningsCount,
+  completedMissions,
   logs,
 }) => {
-  const stationStates: FlowNodeState[] = useMemo(() => {
-    const raw = STATIONS.map((st) => {
-      const ag = agents[st.id];
-      const artist = st.id === 'media_director' ? agents['visual_artist'] : undefined;
-      const isSkipped =
-        pipeline.length > 0 && st.stepKey !== 'ceo' && !pipeline.includes(st.stepKey);
-      if (isSkipped) return 'SKIPPED' as FlowNodeState;
-      if (
-        ag?.status === 'WORKING' ||
-        ag?.status === 'MOVING' ||
-        artist?.status === 'WORKING' ||
-        artist?.status === 'MOVING'
-      ) {
-        return 'WORKING' as FlowNodeState;
-      }
-      if (ag?.status === 'WAITING_APPROVAL' || artist?.status === 'WAITING_APPROVAL') {
-        return 'WAITING' as FlowNodeState;
-      }
-      if (
-        (ag?.context_tokens || 0) > 0 ||
-        (ag?.active_artifacts?.length || 0) > 0 ||
-        (artist?.context_tokens || 0) > 0 ||
-        (artist?.active_artifacts?.length || 0) > 0
-      ) {
-        return 'DONE' as FlowNodeState;
-      }
-      return 'READY' as FlowNodeState;
-    });
+  const skippedRnd = pipeline.length > 0 && !pipeline.includes('rnd_research');
 
-    // If a later non-skipped station is already WORKING/WAITING/DONE, earlier non-skipped READY stations are DONE
-    let seenLaterProgress = false;
-    for (let i = raw.length - 1; i >= 0; i--) {
-      if (raw[i] === 'WORKING' || raw[i] === 'WAITING' || raw[i] === 'DONE') {
-        seenLaterProgress = true;
-      } else if (raw[i] === 'READY' && seenLaterProgress) {
-        raw[i] = 'DONE';
-      }
-    }
-    return raw;
-  }, [agents, pipeline]);
+  const stCeo = getAgentNodeState(agents.ceo);
+  const stRnd = getAgentNodeState(agents.trend_hunter, skippedRnd);
+  const stMedia = getAgentNodeState(agents.media_director);
+  const stVoice = getAgentNodeState(agents.voice_producer);
+  const stArtist = getAgentNodeState(agents.visual_artist);
+  const stEditor = getAgentNodeState(agents.video_editor);
+  const stQa = getAgentNodeState(agents.qa_publisher);
 
-  const activeIdx = stationStates.findIndex((s) => s === 'WORKING');
-  let prevActiveIdx = -1;
-  if (activeIdx > 0) {
-    for (let i = activeIdx - 1; i >= 0; i--) {
-      if (stationStates[i] !== 'SKIPPED') {
-        prevActiveIdx = i;
-        break;
-      }
-    }
-  }
-
-  const isBypassActive = activeIdx > 0 && prevActiveIdx >= 0 && activeIdx - prevActiveIdx > 1;
-  const bypassPoints = useMemo(() => {
-    if (!isBypassActive) return [];
-    const x1 = STATIONS[prevActiveIdx].x;
-    const x2 = STATIONS[activeIdx].x;
-    const pts: Array<[number, number, number]> = [];
-    for (let i = 0; i <= 16; i++) {
-      const p = i / 16;
-      pts.push([
-        THREE.MathUtils.lerp(x1, x2, p),
-        FLOW_Y + Math.sin(p * Math.PI) * 0.68,
-        0.165,
-      ]);
-    }
-    return pts;
-  }, [isBypassActive, prevActiveIdx, activeIdx]);
-
-  const budgetMax = Math.max(25000, Math.ceil(totalTokens / 10000) * 10000);
-  const budgetRatio = Math.min(1, totalTokens / budgetMax);
-  const budgetFillW = Math.max(0.08, 13.0 * budgetRatio);
-  const budgetColor =
-    budgetRatio > 0.8 ? '#f43f5e' : budgetRatio > 0.5 ? '#eab308' : '#22c55e';
-
+  const activeCount = Object.values(agents).filter((a) => a.status !== 'IDLE').length;
   const activeAgentEntry = Object.entries(agents).find(
     ([, ag]) => ag.status === 'WORKING' || ag.status === 'MOVING' || ag.status === 'WAITING_APPROVAL'
   );
   const liveHeadline = activeAgentEntry
     ? `[${activeAgentEntry[0].toUpperCase()}] ${activeAgentEntry[1].current_task}`
     : pipeline.length > 0
-      ? `PIPELINE: ${pipeline.join(' -> ')}`
-      : 'STATUS: STANDBY - READY FOR DIRECTIVE';
-  const latestLog = logs[logs.length - 1] || '[System] Ready.';
-  const prevLog = logs[logs.length - 2] || '';
+      ? `QUY TRINH: ${pipeline.join(' -> ')}`
+      : 'SAN SANG NHAN LENH SAN XUAT VIDEO';
+  const latestLog = logs[logs.length - 1] || '[He thong] San sang.';
+
+  const budgetMax = Math.max(25000, Math.ceil(totalTokens / 10000) * 10000);
+  const budgetRatio = Math.min(1, totalTokens / budgetMax);
+  const budgetFillW = Math.max(0.08, 7.2 * budgetRatio);
+
+  const zLine = 0.145;
 
   return (
-    <group position={[0, 3.15, -5.2]} rotation={[0.06, 0, 0]}>
-      {/* Outer metallic LED wall housing */}
-      <RoundedBox args={[14.6, 4.45, 0.24]} radius={0.08} castShadow>
-        <meshStandardMaterial color="#0f172a" metalness={0.75} roughness={0.25} />
+    <group position={[0, 2.65, -4.85]} rotation={[0.04, 0, 0]}>
+      {/* Wide Architectural Display Housing */}
+      <RoundedBox args={[15.8, 3.85, 0.2]} radius={0.07} castShadow>
+        <meshStandardMaterial color="#1e293b" metalness={0.55} roughness={0.3} />
       </RoundedBox>
 
-      {/* Top neon accent bar */}
-      <mesh position={[0, 2.24, 0.04]}>
-        <boxGeometry args={[14.6, 0.07, 0.16]} />
-        <meshStandardMaterial color="#d946ef" emissive="#d946ef" emissiveIntensity={1.6} />
+      {/* Top Accent Light Bar */}
+      <mesh position={[0, 1.94, 0.03]}>
+        <boxGeometry args={[15.8, 0.055, 0.14]} />
+        <meshStandardMaterial color="#2563eb" emissive="#3b82f6" emissiveIntensity={1.2} />
       </mesh>
 
-      {/* Inner LED screen surface */}
-      <mesh position={[0, 0, 0.125]}>
-        <planeGeometry args={[14.1, 4.0]} />
-        <meshStandardMaterial
-          color="#050914"
-          emissive="#081122"
-          emissiveIntensity={0.35}
-          roughness={0.35}
-        />
+      {/* High-Contrast Dark Blue Display Canvas */}
+      <mesh position={[0, 0, 0.105]}>
+        <planeGeometry args={[15.35, 3.45]} />
+        <meshStandardMaterial color="#071022" emissive="#0a1630" emissiveIntensity={0.45} roughness={0.3} />
       </mesh>
 
-      {/* Top Title Row */}
-      <Text
-        position={[-6.5, 1.66, 0.145]}
-        anchorX="left"
-        anchorY="middle"
-        fontSize={0.25}
-        color="#f472b6"
-      >
-        AGENT HQ // DYNAMIC FLOW MONITOR
+      {/* Header Row */}
+      <Text position={[-7.35, 1.46, 0.15]} anchorX="left" fontSize={0.21} color="#60a5fa">
+        SO DO QUY TRINH SAN XUAT VIDEO // LIVE WORKFLOW MONITOR
       </Text>
       <Text
-        position={[6.5, 1.66, 0.145]}
+        position={[7.35, 1.46, 0.15]}
         anchorX="right"
-        anchorY="middle"
-        fontSize={0.22}
-        color="#38bdf8"
+        fontSize={0.16}
+        color={controlMode === 'strict' ? '#fbbf24' : '#38bdf8'}
       >
-        {pipeline.length > 0 ? `ACTIVE ROUTE: ${pipeline.length} STAGES` : 'ROUTER: IDLE'}
+        {`${controlMode === 'strict' ? 'CHE DO: DUYET TUNG BUOC (2 GATE)' : 'CHE DO: 1 CONG KICH BAN'}  |  ACTIVE: ${activeCount}/7`}
       </Text>
 
-      {/* Horizontal Connectors between the 4 station blocks */}
-      {[0, 1, 2].map((idx) => {
-        const leftState = stationStates[idx];
-        const rightState = stationStates[idx + 1];
-        const startX = STATIONS[idx].x + CARD_W / 2 + 0.04;
-        const endX = STATIONS[idx + 1].x - CARD_W / 2 - 0.14;
-        const isDimmed = leftState === 'SKIPPED' || rightState === 'SKIPPED';
-        const isFlowDone =
-          !isDimmed &&
-          leftState === 'DONE' &&
-          (rightState === 'DONE' || rightState === 'WORKING' || rightState === 'WAITING');
-        const lineColor = isDimmed
-          ? '#334155'
-          : rightState === 'WORKING'
-            ? STATIONS[idx + 1].color
-            : isFlowDone
-              ? '#22c55e'
-              : '#475569';
+      {/* Connector Lines: 1 -> 2 -> 3 -> (4A || 4B) -> 5 -> 6 */}
+      <Line points={[[-5.25, 0.56, zLine], [-4.8, 0.56, zLine]]} color={stRnd === 'WORKING' ? '#22d3ee' : '#475569'} lineWidth={2.5} />
+      <Line points={[[-2.8, 0.56, zLine], [-2.35, 0.56, zLine]]} color={stMedia === 'WORKING' ? '#c084fc' : '#475569'} lineWidth={2.5} />
 
-        return (
-          <group key={idx}>
-            <Line
-              points={[
-                [startX, FLOW_Y, 0.15],
-                [endX, FLOW_Y, 0.15],
-              ]}
-              color={lineColor}
-              lineWidth={isDimmed ? 1.5 : 3}
-              transparent
-              opacity={isDimmed ? 0.25 : 0.95}
-            />
-            <mesh position={[endX + 0.06, FLOW_Y, 0.15]} rotation={[0, 0, -Math.PI / 2]}>
-              <coneGeometry args={[0.075, 0.15, 8]} />
-              <meshStandardMaterial
-                color={lineColor}
-                emissive={isFlowDone || rightState === 'WORKING' ? lineColor : '#000000'}
-                emissiveIntensity={0.8}
-                transparent
-                opacity={isDimmed ? 0.25 : 1}
-              />
-            </mesh>
-          </group>
-        );
-      })}
+      {/* Parallel Split from Node 3 (-0.35, 0.56) into 4A (0.35, 0.98) & 4B (0.35, 0.14) */}
+      <Line points={[[-0.35, 0.56, zLine], [0.0, 0.56, zLine], [0.0, 0.98, zLine], [0.38, 0.98, zLine]]} color={stVoice === 'WORKING' ? '#22d3ee' : '#475569'} lineWidth={2.5} />
+      <Line points={[[-0.35, 0.56, zLine], [0.0, 0.56, zLine], [0.0, 0.14, zLine], [0.38, 0.14, zLine]]} color={stArtist === 'WORKING' ? '#f472b6' : '#475569'} lineWidth={2.5} />
 
-      {/* Bypass arc line when Dynamic Router skips intermediate room(s) */}
-      {isBypassActive && bypassPoints.length > 1 && (
-        <Line
-          points={bypassPoints}
-          color={STATIONS[activeIdx].color}
-          lineWidth={2.5}
-          transparent
-          opacity={0.85}
-        />
+      {/* Parallel Merge from 4A (2.35, 0.98) & 4B (2.35, 0.14) into Node 5 (3.08, 0.56) */}
+      <Line points={[[2.32, 0.98, zLine], [2.72, 0.98, zLine], [2.72, 0.56, zLine], [3.08, 0.56, zLine]]} color={stEditor === 'WORKING' ? '#34d399' : '#475569'} lineWidth={2.5} />
+      <Line points={[[2.32, 0.14, zLine], [2.72, 0.14, zLine], [2.72, 0.56, zLine], [3.08, 0.56, zLine]]} color={stEditor === 'WORKING' ? '#34d399' : '#475569'} lineWidth={2.5} />
+
+      {/* 5 -> 6 */}
+      <Line points={[[5.05, 0.56, zLine], [5.48, 0.56, zLine]]} color={stQa === 'WORKING' ? '#fbbf24' : '#475569'} lineWidth={2.5} />
+
+      {/* Animated Energy Particles */}
+      {stRnd === 'WORKING' && <FlowParticles from={[-5.25, 0.56, zLine]} to={[-4.8, 0.56, zLine]} color="#22d3ee" />}
+      {stMedia === 'WORKING' && <FlowParticles from={[-2.8, 0.56, zLine]} to={[-2.35, 0.56, zLine]} color="#c084fc" />}
+      {stVoice === 'WORKING' && <FlowParticles from={[0.0, 0.98, zLine]} to={[0.38, 0.98, zLine]} color="#22d3ee" />}
+      {stArtist === 'WORKING' && <FlowParticles from={[0.0, 0.14, zLine]} to={[0.38, 0.14, zLine]} color="#f472b6" />}
+      {stEditor === 'WORKING' && (
+        <>
+          <FlowParticles from={[2.32, 0.98, zLine]} to={[3.08, 0.56, zLine]} color="#34d399" />
+          <FlowParticles from={[2.32, 0.14, zLine]} to={[3.08, 0.56, zLine]} color="#34d399" />
+        </>
       )}
+      {stQa === 'WORKING' && <FlowParticles from={[5.05, 0.56, zLine]} to={[5.48, 0.56, zLine]} color="#fbbf24" />}
 
-      {/* Animated energy particles travelling into the WORKING station */}
-      {activeIdx > 0 && prevActiveIdx >= 0 && (
-        <FlowParticles
-          fromX={
-            isBypassActive
-              ? STATIONS[prevActiveIdx].x
-              : STATIONS[prevActiveIdx].x + CARD_W / 2 + 0.04
-          }
-          toX={isBypassActive ? STATIONS[activeIdx].x : STATIONS[activeIdx].x - CARD_W / 2 - 0.1}
-          isBypass={isBypassActive}
-          color={STATIONS[activeIdx].color}
-        />
-      )}
+      {/* 7 Flowchart Stage Nodes */}
+      <FlowNodeCard
+        x={-6.25}
+        y={0.56}
+        title="1. DIEU PHOI AI"
+        subtitle={stCeo}
+        state={stCeo}
+        accent="#38bdf8"
+      />
 
-      {/* 4 Flow Station Blocks */}
-      {STATIONS.map((st, idx) => {
-        const ag = agents[st.id];
-        const artist = st.id === 'media_director' ? agents['visual_artist'] : undefined;
-        const flowState = stationStates[idx];
-        const isSkipped = flowState === 'SKIPPED';
-        const isWorking = flowState === 'WORKING';
-        const isDone = flowState === 'DONE';
-        const isWaiting = flowState === 'WAITING';
+      <FlowNodeCard
+        x={-3.8}
+        y={0.56}
+        title="2. CHIEN LUOC"
+        subtitle={skippedRnd ? 'SKIPPED' : stRnd}
+        state={stRnd}
+        accent="#3b82f6"
+        gateLabel={controlMode === 'strict' ? 'GATE 1: DUYET' : undefined}
+      />
 
-        const borderColor = isSkipped
-          ? '#334155'
-          : isDone
-            ? '#22c55e'
-            : isWorking
-              ? st.color
-              : isWaiting
-                ? '#ef4444'
-                : '#475569';
+      <FlowNodeCard
+        x={-1.35}
+        y={0.56}
+        title="3. KICH BAN"
+        subtitle={stMedia}
+        state={stMedia}
+        accent="#a855f7"
+        gateLabel="GATE: DUYET"
+      />
 
-        const cardBg = isSkipped
-          ? '#070b14'
-          : isDone
-            ? '#071d14'
-            : isWorking
-              ? '#0f1b33'
-              : '#0b1324';
+      {/* Parallel Branch Label */}
+      <Text position={[1.35, 1.48, 0.15]} fontSize={0.1} color="#67e8f9">
+        SONG SONG (PARALLEL)
+      </Text>
 
-        const opacity = isSkipped ? 0.25 : 1;
-        const tokens = (ag?.context_tokens || 0) + (artist?.context_tokens || 0);
-        const activeModel =
-          artist && (artist.status === 'WORKING' || artist.status === 'MOVING')
-            ? artist.current_model
-            : ag?.current_model || '';
-        const statusSub = isSkipped
-          ? 'SKIPPED (0t)'
-          : isDone
-            ? `DONE • ${tokens.toLocaleString()}t`
-            : isWorking
-              ? `${artist?.status === 'WORKING' ? 'PRODUCING' : ag?.status || 'WORKING'} • ${tokens.toLocaleString()}t`
-              : isWaiting
-                ? `APPROVAL • ${tokens.toLocaleString()}t`
-                : 'READY';
+      <FlowNodeCard
+        x={1.35}
+        y={0.98}
+        h={0.68}
+        title="4A. VOICE TTS"
+        subtitle={stVoice}
+        state={stVoice}
+        accent="#06b6d4"
+      />
 
-        return (
-          <group key={st.id} position={[st.x, FLOW_Y, 0]}>
-            {/* Glowing border frame */}
-            <RoundedBox args={[CARD_W + 0.08, CARD_H + 0.08, 0.03]} radius={0.07} position={[0, 0, 0.135]}>
-              <meshStandardMaterial
-                color={borderColor}
-                emissive={isWorking || isDone || isWaiting ? borderColor : '#000000'}
-                emissiveIntensity={isWorking ? 1.85 : isDone ? 0.75 : isWaiting ? 1.2 : 0}
-                transparent
-                opacity={opacity}
-              />
-            </RoundedBox>
+      <FlowNodeCard
+        x={1.35}
+        y={0.14}
+        h={0.68}
+        title="4B. HOA SI AI"
+        subtitle={stArtist}
+        state={stArtist}
+        accent="#ec4899"
+      />
 
-            {/* Card inner surface */}
-            <RoundedBox args={[CARD_W, CARD_H, 0.04]} radius={0.05} position={[0, 0, 0.14]}>
-              <meshStandardMaterial color={cardBg} transparent opacity={opacity} />
-            </RoundedBox>
+      <FlowNodeCard
+        x={4.06}
+        y={0.56}
+        title="5. MP4 & CAPCUT"
+        subtitle={stEditor}
+        state={stEditor}
+        accent="#10b981"
+      />
 
-            {/* Station status LED */}
-            <mesh position={[-CARD_W / 2 + 0.22, 0.25, 0.168]}>
-              <sphereGeometry args={[0.065, 12, 12]} />
-              <meshStandardMaterial
-                color={borderColor}
-                emissive={borderColor}
-                emissiveIntensity={isSkipped ? 0.1 : 1.8}
-                transparent
-                opacity={opacity}
-              />
-            </mesh>
+      <FlowNodeCard
+        x={6.45}
+        y={0.56}
+        w={1.9}
+        title="6. QA & SEO"
+        subtitle={qaScore > 0 ? `${qaScore}/100` : stQa}
+        state={stQa}
+        accent="#f59e0b"
+      />
 
-            <Text
-              position={[-CARD_W / 2 + 0.36, 0.25, 0.17]}
-              anchorX="left"
-              anchorY="middle"
-              fontSize={0.18}
-              color={isSkipped ? '#64748b' : '#f8fafc'}
-              fillOpacity={opacity}
-            >
-              {st.label}
-            </Text>
-
-            <Text
-              position={[0, -0.06, 0.17]}
-              anchorX="center"
-              anchorY="middle"
-              fontSize={0.15}
-              color={borderColor}
-              fillOpacity={opacity}
-            >
-              {statusSub}
-            </Text>
-
-            <Text
-              position={[0, -0.32, 0.17]}
-              anchorX="center"
-              anchorY="middle"
-              fontSize={0.115}
-              color="#94a3b8"
-              fillOpacity={opacity}
-              maxWidth={CARD_W - 0.22}
-            >
-              {isSkipped ? 'Route omitted' : activeModel}
-            </Text>
-          </group>
-        );
-      })}
-
-      {/* Divider between Flow Graph and Budget/Log Telemetry */}
-      <mesh position={[0, -0.03, 0.138]}>
-        <planeGeometry args={[13.2, 0.02]} />
+      {/* Divider */}
+      <mesh position={[0, -0.46, 0.12]}>
+        <planeGeometry args={[14.7, 0.02]} />
         <meshBasicMaterial color="#1e293b" />
       </mesh>
 
-      {/* Bottom Half: Session Token Budget Meter */}
-      <Text
-        position={[-6.5, -0.27, 0.15]}
-        anchorX="left"
-        anchorY="middle"
-        fontSize={0.17}
-        color="#94a3b8"
-      >
-        SESSION TOKEN BUDGET
+      {/* Bottom Telemetry & Live Log Strip */}
+      <Text position={[-7.35, -0.72, 0.15]} anchorX="left" fontSize={0.14} color="#94a3b8">
+        {`TOKEN: ${totalTokens.toLocaleString()} ($${costUsd})`}
       </Text>
-      <Text
-        position={[6.5, -0.27, 0.15]}
-        anchorX="right"
-        anchorY="middle"
-        fontSize={0.18}
-        color="#38bdf8"
-      >
-        {`${totalTokens.toLocaleString()} / ${budgetMax.toLocaleString()} tok  ($${costUsd})`}
-      </Text>
-
-      {/* Budget Progress Track */}
-      <mesh position={[0, -0.54, 0.14]}>
-        <planeGeometry args={[13.0, 0.22]} />
+      <mesh position={[-3.7, -0.96, 0.13]}>
+        <planeGeometry args={[7.2, 0.16]} />
         <meshBasicMaterial color="#0f172a" />
       </mesh>
-      <mesh position={[-6.5 + budgetFillW / 2, -0.54, 0.148]}>
-        <planeGeometry args={[budgetFillW, 0.16]} />
-        <meshStandardMaterial
-          color={budgetColor}
-          emissive={budgetColor}
-          emissiveIntensity={0.8}
-        />
+      <mesh position={[-7.3 + budgetFillW / 2, -0.96, 0.14]}>
+        <planeGeometry args={[budgetFillW, 0.12]} />
+        <meshStandardMaterial color="#38bdf8" emissive="#0284c7" emissiveIntensity={0.8} />
       </mesh>
 
-      {/* Bottom Half: Live Status & Latest Log Feed */}
-      <RoundedBox args={[13.0, 0.92, 0.02]} radius={0.04} position={[0, -1.26, 0.135]}>
-        <meshStandardMaterial color="#091120" />
-      </RoundedBox>
+      <Text position={[1.3, -0.82, 0.15]} anchorX="left" fontSize={0.17} color="#4ade80">
+        {`VIDEO XONG: ${completedMissions}`}
+      </Text>
+      <Text position={[3.8, -0.82, 0.15]} anchorX="left" fontSize={0.17} color="#38bdf8">
+        {`QA: ${qaScore > 0 ? `${qaScore}%` : '--'}`}
+      </Text>
       <Text
-        position={[-6.25, -0.98, 0.155]}
+        position={[5.4, -0.82, 0.15]}
         anchorX="left"
-        anchorY="middle"
         fontSize={0.17}
-        color="#facc15"
-        maxWidth={12.5}
+        color={warningsCount > 0 ? '#fde047' : '#86efac'}
       >
+        {`CANH BAO: ${warningsCount}`}
+      </Text>
+
+      {/* Live Headline + Log */}
+      <RoundedBox args={[14.7, 0.56, 0.02]} radius={0.04} position={[0, -1.36, 0.125]}>
+        <meshStandardMaterial color="#0c182e" />
+      </RoundedBox>
+      <Text position={[-7.15, -1.25, 0.15]} anchorX="left" fontSize={0.145} color="#facc15" maxWidth={14.2}>
         {liveHeadline}
       </Text>
-      {prevLog && (
-        <Text
-          position={[-6.25, -1.26, 0.155]}
-          anchorX="left"
-          anchorY="middle"
-          fontSize={0.14}
-          color="#64748b"
-          maxWidth={12.5}
-        >
-          {`> ${prevLog}`}
-        </Text>
-      )}
-      <Text
-        position={[-6.25, -1.52, 0.155]}
-        anchorX="left"
-        anchorY="middle"
-        fontSize={0.15}
-        color="#cbd5e1"
-        maxWidth={12.5}
-      >
+      <Text position={[-7.15, -1.48, 0.15]} anchorX="left" fontSize={0.12} color="#cbd5e1" maxWidth={14.2}>
         {`> ${latestLog}`}
       </Text>
     </group>

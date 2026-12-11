@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Any, Dict, Optional
 from core.gemini_client import (
     ENABLE_GOOGLE_SEARCH,
     build_generate_config,
@@ -17,23 +17,34 @@ def run_rnd_agent(
     model_name: str = "gemini-4-hydrogen",
     thinking_level: str = "LOW",
     mission_id: Optional[str] = None,
+    style_kit: Optional[Dict[str, Any]] = None,
 ) -> tuple[str, int, int]:
     global _search_grounding_disabled
 
-    prompt = f"Request: {user_prompt}\nFocus: {research_focus}" if research_focus else f"Request: {user_prompt}"
+    kit = style_kit or {}
+    kit_summary = (
+        f"Channel Style: {kit.get('name', 'Default')} | "
+        f"Tone: {kit.get('tone_of_voice', '')} | "
+        f"Hook Rule: {kit.get('hook_rule', '')}"
+    )
+    prompt = (
+        f"Request: {user_prompt}\n"
+        + (f"Focus: {research_focus}\n" if research_focus else "")
+        + kit_summary
+    )
     clean_model = model_name.split(" ")[0].strip()
     use_search = ENABLE_GOOGLE_SEARCH and not _search_grounding_disabled
 
     sys_instruct_search = (
-        "You are a Market Research & Trend Analyst. Use Google Search for current facts. "
-        "Keep the Markdown report concise (<380 words) with: "
-        "1) Context & Trends, 2) 3 Key Insights, 3) Recommended Direction. "
+        "You are a Video Content Strategist & Monetization Analyst. Use Google Search for current facts. "
+        "Keep the Markdown brief concise (<380 words) with: "
+        "1) Audience Pain Point & Trend, 2) 3 Viral 3-Second Hooks, 3) Monetization / CTA Angle. "
         "Match the language of the user request."
     )
     sys_instruct_base = (
-        "You are a Market Research & Trend Analyst. Synthesize current market trends and insights. "
-        "Keep the Markdown report concise (<380 words) with: "
-        "1) Context & Trends, 2) 3 Key Insights, 3) Recommended Direction. "
+        "You are a Video Content Strategist & Monetization Analyst. Synthesize audience insights and viral video angles. "
+        "Keep the Markdown brief concise (<380 words) with: "
+        "1) Audience Pain Point & Trend, 2) 3 Viral 3-Second Hooks, 3) Monetization / CTA Angle. "
         "Match the language of the user request."
     )
 

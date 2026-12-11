@@ -19,6 +19,7 @@ from departments.ceo_office.agent import run_ceo_agent
 from departments.dev_studio.agent import run_dev_agent
 from departments.media_studio.artist_agent import IMAGE_FALLBACK_MODELS, run_image_artist_agent
 from departments.media_studio.director_agent import run_media_agent
+from departments.media_studio.qa_agent import run_qa_publisher_agent
 from departments.rnd_lab.agent import run_rnd_agent
 
 
@@ -79,6 +80,7 @@ __all__ = [
     "run_image_artist_agent",
     "run_media_agent",
     "run_patch_agent",
+    "run_qa_publisher_agent",
     "run_rnd_agent",
     "save_artifact_file",
     "save_binary_artifact_file",

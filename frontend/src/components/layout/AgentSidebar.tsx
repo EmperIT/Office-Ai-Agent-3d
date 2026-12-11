@@ -1,22 +1,30 @@
 import React from 'react';
-import { type AgentState, AGENT_META } from '../../types/office';
+import { type AgentMetadata, type AgentState, AGENT_META } from '../../types/office';
 
 interface Props {
   agents: Record<string, AgentState>;
   selectedAgent: string | null;
   onSelectAgent: (id: string) => void;
+  agentMeta?: Record<string, AgentMetadata>;
+  sidebarTitle?: string;
 }
 
-export const AgentSidebar: React.FC<Props> = ({ agents, selectedAgent, onSelectAgent }) => {
-  const active = Object.entries(agents).filter(([_, a]) => a.status !== 'IDLE');
-  const idle = Object.entries(agents).filter(([_, a]) => a.status === 'IDLE');
+export const AgentSidebar: React.FC<Props> = ({
+  agents,
+  selectedAgent,
+  onSelectAgent,
+  agentMeta = AGENT_META,
+  sidebarTitle = 'NHÂN SỰ STUDIO',
+}) => {
+  const active = Object.entries(agents).filter(([, a]) => a.status !== 'IDLE');
+  const idle = Object.entries(agents).filter(([, a]) => a.status === 'IDLE');
 
   return (
     <aside
       style={{
-        width: '270px',
-        background: '#0b1120',
-        borderRight: '1px solid #1e293b',
+        width: '264px',
+        background: '#ffffff',
+        borderRight: '1px solid #e2e8f0',
         padding: '12px',
         display: 'flex',
         flexDirection: 'column',
@@ -30,64 +38,64 @@ export const AgentSidebar: React.FC<Props> = ({ agents, selectedAgent, onSelectA
           display: 'flex',
           justifyContent: 'space-between',
           fontSize: '11px',
-          color: '#94a3b8',
-          fontWeight: 700,
+          color: '#64748b',
+          fontWeight: 800,
+          letterSpacing: '0.3px',
         }}
       >
-        <span>ĐỘI NGŨ</span>
+        <span>{sidebarTitle}</span>
         <span>
-          {active.length} hoạt động / {Object.keys(agents).length}
+          {active.length} chạy / {Object.keys(agents).length}
         </span>
       </div>
 
       {active.length > 0 && (
         <div>
-          <div style={{ fontSize: '10px', color: '#facc15', fontWeight: 700, marginBottom: '6px' }}>
-            ● ĐANG HOẠT ĐỘNG ({active.length})
+          <div style={{ fontSize: '10px', color: '#16a34a', fontWeight: 800, marginBottom: '6px' }}>
+            ● ĐANG VẬN HÀNH ({active.length})
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
             {active.map(([id, ag]) => {
               const isMoving = ag.status === 'MOVING';
               const isWaiting = ag.status === 'WAITING_APPROVAL';
               const badgeLabel = isMoving ? 'BÀN GIAO' : isWaiting ? 'CHỜ DUYỆT' : 'ĐANG LÀM';
-              const badgeBg = isMoving ? '#0e7490' : isWaiting ? '#9a3412' : '#854d0e';
-              const badgeColor = isMoving ? '#cffafe' : '#fef08a';
+              const accent = isMoving ? '#0891b2' : isWaiting ? '#ea580c' : '#16a34a';
+              const bg = isMoving ? '#ecfeff' : isWaiting ? '#fff7ed' : '#f0fdf4';
 
               return (
                 <div
                   key={id}
                   onClick={() => onSelectAgent(id)}
                   style={{
-                    background: isMoving ? 'rgba(6, 182, 212, 0.1)' : 'rgba(234, 179, 8, 0.08)',
-                    border:
-                      selectedAgent === id
-                        ? '1.5px solid #38bdf8'
-                        : `1px solid ${isMoving ? '#06b6d4' : '#ca8a04'}`,
-                    borderRadius: '8px',
+                    background: bg,
+                    border: selectedAgent === id ? '1.5px solid #2563eb' : `1px solid ${accent}`,
+                    borderRadius: '10px',
                     padding: '10px',
                     cursor: 'pointer',
                   }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontSize: '12px', fontWeight: 700, color: badgeColor }}>
-                      ● {AGENT_META[id]?.name}
+                    <span style={{ fontSize: '12px', fontWeight: 700, color: '#0f172a' }}>
+                      ● {agentMeta[id]?.name || id}
                     </span>
                     <span
                       style={{
                         fontSize: '9px',
-                        background: badgeBg,
-                        color: badgeColor,
-                        padding: '2px 5px',
-                        borderRadius: '4px',
+                        background: accent,
+                        color: '#ffffff',
+                        padding: '2px 6px',
+                        borderRadius: '999px',
                         fontWeight: 700,
                       }}
                     >
                       {badgeLabel}
                     </span>
                   </div>
-                  <div style={{ fontSize: '11px', color: '#cbd5e1', marginTop: '4px' }}>{ag.current_task}</div>
+                  <div style={{ fontSize: '11px', color: '#334155', marginTop: '4px', lineHeight: 1.4 }}>
+                    {ag.current_task}
+                  </div>
                   <div style={{ fontSize: '10px', color: '#64748b', marginTop: '4px' }}>
-                    {ag.current_model} ({ag.thinking_level}) • {ag.context_tokens} tok
+                    {ag.current_model} • {ag.context_tokens} tok
                   </div>
                 </div>
               );
@@ -97,8 +105,8 @@ export const AgentSidebar: React.FC<Props> = ({ agents, selectedAgent, onSelectA
       )}
 
       <div>
-        <div style={{ fontSize: '10px', color: '#64748b', fontWeight: 700, marginBottom: '6px' }}>
-          CÒN LẠI ({idle.length})
+        <div style={{ fontSize: '10px', color: '#64748b', fontWeight: 800, marginBottom: '6px' }}>
+          SẴN SÀNG ({idle.length})
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
           {idle.map(([id, ag]) => (
@@ -106,33 +114,34 @@ export const AgentSidebar: React.FC<Props> = ({ agents, selectedAgent, onSelectA
               key={id}
               onClick={() => onSelectAgent(id)}
               style={{
-                background: '#111827',
-                border: selectedAgent === id ? '1.5px solid #38bdf8' : '1px solid #1e293b',
-                borderRadius: '8px',
+                background: selectedAgent === id ? '#eff6ff' : '#f8fafc',
+                border: selectedAgent === id ? '1.5px solid #2563eb' : '1px solid #e2e8f0',
+                borderRadius: '10px',
                 padding: '10px',
                 cursor: 'pointer',
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontSize: '12px', fontWeight: 700, color: AGENT_META[id]?.color }}>
-                  ● {AGENT_META[id]?.name}
+                <span style={{ fontSize: '12px', fontWeight: 700, color: agentMeta[id]?.color || '#0f172a' }}>
+                  ● {agentMeta[id]?.name || id}
                 </span>
                 <span
                   style={{
                     fontSize: '9px',
-                    background: '#1e293b',
-                    color: '#94a3b8',
-                    padding: '2px 5px',
-                    borderRadius: '4px',
+                    background: '#e2e8f0',
+                    color: '#475569',
+                    padding: '2px 6px',
+                    borderRadius: '999px',
+                    fontWeight: 700,
                   }}
                 >
-                  RẢNH
+                  SẴN SÀNG
                 </span>
               </div>
-              <div style={{ fontSize: '11px', color: '#94a3b8', marginTop: '4px' }}>
-                {AGENT_META[id]?.role}
+              <div style={{ fontSize: '11px', color: '#475569', marginTop: '4px', lineHeight: 1.35 }}>
+                {agentMeta[id]?.role}
               </div>
-              <div style={{ fontSize: '10px', color: '#475569', marginTop: '4px' }}>
+              <div style={{ fontSize: '10px', color: '#94a3b8', marginTop: '4px' }}>
                 {ag.current_model} ({ag.thinking_level})
               </div>
             </div>

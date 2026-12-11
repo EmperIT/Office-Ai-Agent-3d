@@ -1,5 +1,5 @@
 import React from 'react';
-import { type AgentState, AGENT_META } from '../../types/office';
+import { type AgentMetadata, type AgentState, AGENT_META } from '../../types/office';
 
 interface Props {
   agents: Record<string, AgentState>;
@@ -7,12 +7,16 @@ interface Props {
   pipeline: string[];
   selectedAgent: string | null;
   onSelectAgent: (id: string) => void;
+  agentMeta?: Record<string, AgentMetadata>;
 }
 
 const STEP_LABELS: Record<string, string> = {
-  rnd_research: 'R&D Research',
-  media_storyboard: 'Media + CapCut',
-  dev_studio: 'Dev Studio',
+  rnd_research: 'Chiến lược R&D',
+  media_storyboard: 'Kịch bản & Style',
+  voice_production: 'Thu âm Voice',
+  visual_production: 'Họa sĩ AI',
+  video_assembly: 'CapCut & MP4',
+  qa_publish: 'QA & SEO',
 };
 
 export const LiteOfficeView: React.FC<Props> = ({
@@ -21,6 +25,7 @@ export const LiteOfficeView: React.FC<Props> = ({
   pipeline,
   selectedAgent,
   onSelectAgent,
+  agentMeta = AGENT_META,
 }) => (
   <div
     style={{
@@ -31,7 +36,7 @@ export const LiteOfficeView: React.FC<Props> = ({
       display: 'flex',
       flexDirection: 'column',
       gap: '16px',
-      background: 'radial-gradient(circle at top, #0f172a 0%, #070b14 70%)',
+      background: '#f1f5f9',
     }}
   >
     <div
@@ -39,39 +44,41 @@ export const LiteOfficeView: React.FC<Props> = ({
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
-        background: '#0b1120',
-        border: '1px solid #1e293b',
-        borderRadius: '10px',
-        padding: '10px 14px',
+        flexWrap: 'wrap',
+        gap: '10px',
+        background: '#ffffff',
+        border: '1px solid #e2e8f0',
+        borderRadius: '12px',
+        padding: '12px 16px',
       }}
     >
       <div>
-        <div style={{ fontSize: '12px', fontWeight: 800, color: '#38bdf8' }}>
+        <div style={{ fontSize: '12.5px', fontWeight: 800, color: '#0284c7' }}>
           ⚡ CHẾ ĐỘ 2D LITE (TIẾT KIỆM GPU / PIN)
         </div>
-        <div style={{ fontSize: '11px', color: '#64748b' }}>
-          Đã tắt WebGL Canvas 3D. Hệ thống vẫn đồng bộ WebSocket & Artifact theo thời gian thực.
+        <div style={{ fontSize: '11.5px', color: '#64748b' }}>
+          Đã tắt WebGL Canvas 3D. Dây chuyền Voice, Ảnh, CapCut & FFmpeg vẫn chạy bình thường.
         </div>
       </div>
 
       {pipeline.length > 0 && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px' }}>
-          <span style={{ color: '#94a3b8', fontWeight: 700 }}>PIPELINE:</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', flexWrap: 'wrap' }}>
+          <span style={{ color: '#64748b', fontWeight: 700 }}>PIPELINE:</span>
           {pipeline.map((step, idx) => (
             <React.Fragment key={step}>
               <span
                 style={{
-                  background: '#1e293b',
-                  color: '#4ade80',
+                  background: '#eff6ff',
+                  color: '#1d4ed8',
                   padding: '3px 8px',
                   borderRadius: '6px',
-                  border: '1px solid #334155',
-                  fontWeight: 600,
+                  border: '1px solid #bfdbfe',
+                  fontWeight: 700,
                 }}
               >
                 {STEP_LABELS[step] || step}
               </span>
-              {idx < pipeline.length - 1 && <span style={{ color: '#64748b' }}>→</span>}
+              {idx < pipeline.length - 1 && <span style={{ color: '#94a3b8' }}>→</span>}
             </React.Fragment>
           ))}
         </div>
@@ -81,40 +88,41 @@ export const LiteOfficeView: React.FC<Props> = ({
     <div
       style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))',
         gap: '12px',
       }}
     >
       {Object.entries(agents).map(([id, ag]) => {
-        const meta = AGENT_META[id];
+        const meta = agentMeta[id];
         const isSelected = selectedAgent === id;
         const pct = Math.min(100, Math.round(((ag.context_tokens || 0) / 16000) * 100));
         const statusColor =
           ag.status === 'MOVING'
-            ? '#06b6d4'
+            ? '#0891b2'
             : ag.status === 'WORKING'
-              ? '#eab308'
+              ? '#16a34a'
               : ag.status === 'WAITING_APPROVAL'
-                ? '#f97316'
-                : '#4ade80';
+                ? '#ea580c'
+                : '#3b82f6';
 
         return (
           <div
             key={id}
             onClick={() => onSelectAgent(id)}
             style={{
-              background: '#0b1120',
-              border: isSelected ? '1.5px solid #38bdf8' : '1px solid #1e293b',
-              borderRadius: '10px',
+              background: '#ffffff',
+              border: isSelected ? '2px solid #2563eb' : '1px solid #e2e8f0',
+              borderRadius: '12px',
               padding: '14px',
               cursor: 'pointer',
               display: 'flex',
               flexDirection: 'column',
               gap: '8px',
+              boxShadow: '0 2px 6px rgba(15, 23, 42, 0.04)',
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontWeight: 800, fontSize: '13px', color: meta?.color || '#f8fafc' }}>
+              <span style={{ fontWeight: 800, fontSize: '13px', color: meta?.color || '#0f172a' }}>
                 {meta?.name || id}
               </span>
               <span
@@ -123,40 +131,42 @@ export const LiteOfficeView: React.FC<Props> = ({
                   fontWeight: 700,
                   color: statusColor,
                   border: `1px solid ${statusColor}`,
-                  padding: '2px 6px',
-                  borderRadius: '4px',
+                  padding: '2px 7px',
+                  borderRadius: '999px',
                 }}
               >
                 {ag.status}
               </span>
             </div>
 
-            <div style={{ fontSize: '11px', color: '#94a3b8' }}>
+            <div style={{ fontSize: '11px', color: '#64748b' }}>
               {ag.zone}
               {ag.status === 'MOVING' && ag.target_zone ? ` → ${ag.target_zone}` : ''}
             </div>
 
-            <div style={{ fontSize: '12px', color: '#e2e8f0', minHeight: '32px' }}>
+            <div style={{ fontSize: '12px', color: '#1e293b', minHeight: '32px' }}>
               {ag.current_task}
             </div>
 
             <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', fontSize: '10px' }}>
               <span
                 style={{
-                  background: '#1e293b',
-                  color: '#fbbf24',
+                  background: '#f1f5f9',
+                  color: '#0f172a',
                   padding: '2px 6px',
                   borderRadius: '4px',
+                  fontWeight: 600,
                 }}
               >
                 {ag.current_model}
               </span>
               <span
                 style={{
-                  background: '#1e293b',
-                  color: '#38bdf8',
+                  background: '#eff6ff',
+                  color: '#1d4ed8',
                   padding: '2px 6px',
                   borderRadius: '4px',
+                  fontWeight: 600,
                 }}
               >
                 {ag.thinking_level}
@@ -176,7 +186,7 @@ export const LiteOfficeView: React.FC<Props> = ({
                 <span>Context</span>
                 <span>{ag.context_tokens.toLocaleString()} / 16,000</span>
               </div>
-              <div style={{ height: '4px', background: '#1e293b', borderRadius: '4px', overflow: 'hidden' }}>
+              <div style={{ height: '5px', background: '#e2e8f0', borderRadius: '4px', overflow: 'hidden' }}>
                 <div
                   style={{
                     width: `${pct}%`,
@@ -193,30 +203,24 @@ export const LiteOfficeView: React.FC<Props> = ({
 
     <div
       style={{
-        background: '#0b1120',
-        border: '1px solid #1e293b',
-        borderRadius: '10px',
+        background: '#ffffff',
+        border: '1px solid #e2e8f0',
+        borderRadius: '12px',
         padding: '12px 14px',
         flex: 1,
-        minHeight: '150px',
+        minHeight: '140px',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '6px',
       }}
     >
-      <div style={{ fontSize: '11px', color: '#94a3b8', fontWeight: 700, marginBottom: '8px' }}>
-        NHẬT KÝ HOẠT ĐỘNG TRỰC TIẾP
+      <div style={{ fontSize: '11px', fontWeight: 800, color: '#64748b' }}>
+        NHẬT KÝ HOẠT ĐỘNG (LIVE FEED)
       </div>
-      <div
-        style={{
-          fontFamily: 'monospace',
-          fontSize: '11px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '4px',
-          color: '#cbd5e1',
-        }}
-      >
-        {logs.slice(-10).map((log, i) => (
-          <div key={i}>
-            <span style={{ color: '#38bdf8' }}>›</span> {log}
+      <div style={{ fontFamily: 'monospace', fontSize: '12px', color: '#334155', overflowY: 'auto' }}>
+        {logs.map((line, i) => (
+          <div key={i} style={{ padding: '2px 0' }}>
+            {line}
           </div>
         ))}
       </div>

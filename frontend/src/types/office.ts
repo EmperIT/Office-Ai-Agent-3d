@@ -2,6 +2,25 @@ export type ThinkingLevel = 'MINIMAL' | 'LOW' | 'MEDIUM' | 'HIGH';
 
 export const THINKING_LEVELS: ThinkingLevel[] = ['MINIMAL', 'LOW', 'MEDIUM', 'HIGH'];
 
+export interface StyleKit {
+  id: string;
+  name: string;
+  description: string;
+  tone_of_voice: string;
+  visual_style: string;
+  aspect_ratio: string;
+  tts_voice: string;
+  tts_rate: string;
+  hook_rule: string;
+  cta_template: string;
+  is_default: boolean;
+}
+
+export interface VoiceOption {
+  id: string;
+  label: string;
+}
+
 export interface UsageLedger {
   all_time_tokens: number;
   all_time_cost_usd: number;
@@ -11,12 +30,15 @@ export interface UsageLedger {
 export interface MissionSummary {
   mission_id: string;
   prompt: string;
+  style_kit_id?: string;
   created_at: string;
   updated_at?: string;
   status: string;
   pipeline: string[];
   total_tokens: number;
   cost_usd: number;
+  qa_score?: number;
+  warnings_count?: number;
   files: string[];
 }
 
@@ -37,23 +59,82 @@ export interface AgentState {
   active_artifacts: string[];
 }
 
+export type ControlMode = 'strict' | 'standard';
+
+export interface PendingApproval {
+  gate_type?: 'STRATEGY' | 'STORYBOARD';
+  department: string;
+  artifact: string;
+  message: string;
+  action_label?: string;
+  style_kit?: StyleKit;
+}
+
 export interface AgentMetadata {
   name: string;
   role: string;
   color: string;
+  hairColor: string;
+  shirtColor: string;
 }
 
 export const AGENT_META: Record<string, AgentMetadata> = {
-  ceo: { name: 'Giám đốc', role: 'Phân rã chỉ thị & định tuyến phòng ban', color: '#f59e0b' },
-  trend_hunter: { name: 'NC Xu hướng', role: 'Quét tin tức thị trường & nén insight', color: '#38bdf8' },
-  media_director: { name: 'Đạo diễn Video', role: 'Viết kịch bản phân cảnh & xuất CapCut', color: '#c084fc' },
-  visual_artist: { name: 'Họa sĩ AI', role: 'Sinh ảnh phân cảnh & hậu kỳ xóa watermark', color: '#f472b6' },
-  fullstack_dev: { name: 'Lập trình viên', role: 'Thiết kế kiến trúc & sinh mã nguồn sạch', color: '#4ade80' },
+  ceo: {
+    name: 'Điều phối AI',
+    role: 'Phân rã chỉ thị, áp Style Kit & điều phối xưởng',
+    color: '#0284c7',
+    hairColor: '#1e293b',
+    shirtColor: '#1d4ed8',
+  },
+  trend_hunter: {
+    name: 'Chiến lược R&D',
+    role: 'Phân tích nỗi đau, 3 Hook Viral & góc kiếm tiền',
+    color: '#2563eb',
+    hairColor: '#78350f',
+    shirtColor: '#2563eb',
+  },
+  media_director: {
+    name: 'Đạo diễn Video',
+    role: 'Viết kịch bản giữ chân & Style Bible nhất quán',
+    color: '#7c3aed',
+    hairColor: '#312e81',
+    shirtColor: '#2563eb',
+  },
+  visual_artist: {
+    name: 'Họa sĩ AI',
+    role: 'Sinh ảnh đồng nhất theo Style Kit & xóa watermark',
+    color: '#db2777',
+    hairColor: '#b45309',
+    shirtColor: '#2563eb',
+  },
+  voice_producer: {
+    name: 'Kỹ sư Voice',
+    role: 'Thu âm Edge-TTS tiếng Việt & đồng bộ thời lượng thật',
+    color: '#0891b2',
+    hairColor: '#0f172a',
+    shirtColor: '#2563eb',
+  },
+  video_editor: {
+    name: 'Biên tập Dựng',
+    role: 'Xuất CapCut Draft, SRT & render final_video.mp4',
+    color: '#059669',
+    hairColor: '#4338ca',
+    shirtColor: '#2563eb',
+  },
+  qa_publisher: {
+    name: 'QA & Đăng bài',
+    role: 'Kiểm lỗi tài nguyên, chấm điểm QA & viết SEO',
+    color: '#d97706',
+    hairColor: '#991b1b',
+    shirtColor: '#1e40af',
+  },
 };
 
 export const ZONE_COORDS: Record<string, [number, number, number]> = {
-  CEO_OFFICE: [-5.5, 0, -1.8],
-  RND_LAB: [-1.8, 0, -1.8],
-  MEDIA_STUDIO: [-3.5, 0, 2.2],
-  DEV_STUDIO: [3.2, 0, -1.8],
+  AI_CORE: [-5.1, 0, 2.5],
+  STRATEGY_ROOM: [-5.1, 0, -2.5],
+  QA_STATION: [-0.2, 0, -2.5],
+  PUBLISH_CENTER: [5.0, 0, -2.5],
+  CREATIVE_STUDIO: [0.4, 0, 2.3],
+  VOICE_LAB: [5.2, 0, 2.5],
 };

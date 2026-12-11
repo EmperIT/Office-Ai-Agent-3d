@@ -1,7 +1,9 @@
 from datetime import datetime, timezone
 import json
 import os
-from typing import Any, Dict, List
+import uuid
+import zipfile
+from typing import Any, Dict, List, Optional
 
 
 def format_srt_timestamp(total_ms: int) -> str:
@@ -38,16 +40,19 @@ def parse_storyboard_scenes(raw_storyboard: str) -> List[Dict[str, Any]]:
         except (TypeError, ValueError):
             duration = 5.0
         duration = max(0.5, duration)
-        normalized.append({
+        entry: Dict[str, Any] = {
             "scene_number": int(item.get("scene_number", idx)),
             "duration_sec": duration,
             "visual_prompt": str(item.get("visual_prompt", "")).strip(),
             "voiceover_vi": str(item.get("voiceover_vi", "")).strip(),
-        })
+        }
+        if item.get("voice_file"):
+            entry["voice_file"] = str(item["voice_file"]).strip()
+        normalized.append(entry)
     return normalized
 
 
-def _resolve_scene_image(artifacts_dir: str, scene_number: int) -> str | None:
+def _resolve_scene_image(artifacts_dir: str, scene_number: int) -> Optional[str]:
     clean_name = f"scene_{scene_number}_clean.png"
     if os.path.isfile(os.path.join(artifacts_dir, clean_name)):
         return clean_name
@@ -57,8 +62,164 @@ def _resolve_scene_image(artifacts_dir: str, scene_number: int) -> str | None:
     return None
 
 
-def export_capcut_package(raw_storyboard: str, artifacts_dir: str) -> tuple[str, str]:
-    """Generate subtitles.srt and capcut_package_manifest.json referencing clean scene images."""
+def _resolve_scene_voice(artifacts_dir: str, scene_number: int) -> Optional[str]:
+    voice_name = f"scene_{scene_number}_voice.mp3"
+    if os.path.isfile(os.path.join(artifacts_dir, voice_name)):
+        return voice_name
+    return None
+
+
+def export_capcut_draft(
+    scenes: List[Dict[str, Any]],
+    artifacts_dir: str,
+    aspect_ratio: str = "9:16",
+) -> str:
+    """Create a CapCut PC compatible draft directory (draft_content.json & draft_meta_info.json)."""
+    draft_dir = os.path.join(artifacts_dir, "capcut_draft")
+    os.makedirs(draft_dir, exist_ok=True)
+
+    is_landscape = (aspect_ratio or "").strip() == "16:9"
+    canvas_w, canvas_h = (1920, 1080) if is_landscape else (1080, 1920)
+    draft_id = str(uuid.uuid4()).upper()
+
+    video_materials: List[Dict[str, Any]] = []
+    audio_materials: List[Dict[str, Any]] = []
+    text_materials: List[Dict[str, Any]] = []
+
+    video_segments: List[Dict[str, Any]] = []
+    audio_segments: List[Dict[str, Any]] = []
+    text_segments: List[Dict[str, Any]] = []
+
+    cursor_us = 0
+    for idx, scene in enumerate(scenes, start=1):
+        scene_num = int(scene.get("scene_number", idx))
+        dur_us = max(500_000, int(round(float(scene.get("duration_sec", 4.0)) * 1_000_000)))
+        img_file = _resolve_scene_image(artifacts_dir, scene_num)
+        voice_file = _resolve_scene_voice(artifacts_dir, scene_num)
+        voiceover = str(scene.get("voiceover_vi", "")).strip() or f"Cảnh {scene_num}"
+
+        if img_file:
+            mat_id = str(uuid.uuid4()).upper()
+            img_path = os.path.abspath(os.path.join(artifacts_dir, img_file))
+            video_materials.append({
+                "id": mat_id,
+                "type": "photo",
+                "path": img_path,
+                "material_name": img_file,
+                "width": canvas_w,
+                "height": canvas_h,
+                "duration": dur_us,
+            })
+            video_segments.append({
+                "id": str(uuid.uuid4()).upper(),
+                "material_id": mat_id,
+                "source_timerange": {"start": 0, "duration": dur_us},
+                "target_timerange": {"start": cursor_us, "duration": dur_us},
+                "render_index": 0,
+                "volume": 1.0,
+            })
+
+        if voice_file:
+            aud_id = str(uuid.uuid4()).upper()
+            aud_path = os.path.abspath(os.path.join(artifacts_dir, voice_file))
+            audio_materials.append({
+                "id": aud_id,
+                "type": "extract_music",
+                "path": aud_path,
+                "name": voice_file,
+                "duration": dur_us,
+            })
+            audio_segments.append({
+                "id": str(uuid.uuid4()).upper(),
+                "material_id": aud_id,
+                "source_timerange": {"start": 0, "duration": dur_us},
+                "target_timerange": {"start": cursor_us, "duration": dur_us},
+                "volume": 1.0,
+            })
+
+        txt_id = str(uuid.uuid4()).upper()
+        text_materials.append({
+            "id": txt_id,
+            "type": "subtitle",
+            "content": json.dumps({"text": voiceover}, ensure_ascii=False),
+            "font_size": 8.0,
+            "alignment": 1,
+        })
+        text_segments.append({
+            "id": str(uuid.uuid4()).upper(),
+            "material_id": txt_id,
+            "target_timerange": {"start": cursor_us, "duration": dur_us},
+            "render_index": 14000,
+        })
+
+        cursor_us += dur_us
+
+    draft_content = {
+        "id": draft_id,
+        "version": 360000,
+        "duration": cursor_us,
+        "fps": 30.0,
+        "canvas_config": {"width": canvas_w, "height": canvas_h, "ratio": "original"},
+        "materials": {
+            "videos": video_materials,
+            "audios": audio_materials,
+            "texts": text_materials,
+        },
+        "tracks": [
+            {"id": str(uuid.uuid4()).upper(), "type": "video", "segments": video_segments},
+            {"id": str(uuid.uuid4()).upper(), "type": "audio", "segments": audio_segments},
+            {"id": str(uuid.uuid4()).upper(), "type": "text", "segments": text_segments},
+        ],
+    }
+
+    draft_meta = {
+        "draft_id": draft_id,
+        "draft_name": os.path.basename(artifacts_dir) or "AI_Virtual_Office_Draft",
+        "tm_duration": cursor_us,
+        "draft_fold_path": os.path.abspath(draft_dir),
+        "tm_draft_create": int(datetime.now(timezone.utc).timestamp() * 1_000_000),
+    }
+
+    with open(os.path.join(draft_dir, "draft_content.json"), "w", encoding="utf-8") as f:
+        json.dump(draft_content, f, ensure_ascii=False, indent=2)
+    with open(os.path.join(draft_dir, "draft_meta_info.json"), "w", encoding="utf-8") as f:
+        json.dump(draft_meta, f, ensure_ascii=False, indent=2)
+
+    return draft_dir
+
+
+def build_capcut_draft_zip(artifacts_dir: str) -> str:
+    """Package capcut_draft/ plus clean media assets and SRT into a downloadable zip."""
+    zip_path = os.path.join(artifacts_dir, "capcut_draft_bundle.zip")
+    draft_dir = os.path.join(artifacts_dir, "capcut_draft")
+
+    with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        if os.path.isdir(draft_dir):
+            for fname in sorted(os.listdir(draft_dir)):
+                fpath = os.path.join(draft_dir, fname)
+                if os.path.isfile(fpath):
+                    zf.write(fpath, arcname=os.path.join("capcut_draft", fname))
+
+        for fname in sorted(os.listdir(artifacts_dir)):
+            fpath = os.path.join(artifacts_dir, fname)
+            if not os.path.isfile(fpath):
+                continue
+            if (
+                fname.endswith("_clean.png")
+                or fname.endswith("_voice.mp3")
+                or fname in ("subtitles.srt", "capcut_package_manifest.json", "storyboard.json")
+            ):
+                zf.write(fpath, arcname=os.path.join("assets", fname))
+
+    return zip_path
+
+
+def export_capcut_package(
+    raw_storyboard: str,
+    artifacts_dir: str,
+    aspect_ratio: str = "9:16",
+) -> tuple[str, str]:
+    """Generate subtitles.srt, capcut_package_manifest.json, and CapCut PC Draft folder."""
     os.makedirs(artifacts_dir, exist_ok=True)
     scenes = parse_storyboard_scenes(raw_storyboard)
 
@@ -76,6 +237,7 @@ def export_capcut_package(raw_storyboard: str, artifacts_dir: str) -> tuple[str,
         end_tc = format_srt_timestamp(end_ms)
         voiceover = scene["voiceover_vi"] or f"Scene {scene['scene_number']}"
         image_file = _resolve_scene_image(artifacts_dir, scene["scene_number"])
+        voice_file = _resolve_scene_voice(artifacts_dir, scene["scene_number"])
 
         srt_blocks.append(f"{idx}\n{start_tc} --> {end_tc}\n{voiceover}")
         track: Dict[str, Any] = {
@@ -88,27 +250,37 @@ def export_capcut_package(raw_storyboard: str, artifacts_dir: str) -> tuple[str,
             "visual_prompt": scene["visual_prompt"],
             "voiceover_vi": voiceover,
             "image_file": image_file,
+            "voice_file": voice_file,
         }
         if image_file:
             track["image_path"] = os.path.abspath(os.path.join(artifacts_dir, image_file))
+        if voice_file:
+            track["voice_path"] = os.path.abspath(os.path.join(artifacts_dir, voice_file))
         timeline_tracks.append(track)
+
+    export_capcut_draft(scenes, artifacts_dir, aspect_ratio=aspect_ratio)
+    video_file = "final_video.mp4" if os.path.isfile(os.path.join(artifacts_dir, "final_video.mp4")) else None
 
     srt_content = "\n\n".join(srt_blocks) + ("\n" if srt_blocks else "")
     manifest = {
         "package_name": "ai_virtual_office_capcut_bundle",
-        "version": "1.1",
+        "version": "2.0",
         "created_at": datetime.now(timezone.utc).isoformat(),
+        "aspect_ratio": aspect_ratio,
         "total_duration_sec": round(cursor_ms / 1000.0, 3),
         "scene_count": len(timeline_tracks),
         "subtitles_file": "subtitles.srt",
         "storyboard_file": "storyboard.json",
+        "capcut_draft_dir": "capcut_draft",
+        "video_file": video_file,
         "visual_assets": [t["image_file"] for t in timeline_tracks if t.get("image_file")],
+        "audio_assets": [t["voice_file"] for t in timeline_tracks if t.get("voice_file")],
         "assets_directory": os.path.abspath(artifacts_dir),
         "timeline_tracks": timeline_tracks,
         "capcut_import_steps": [
-            "Open CapCut PC and create a new 9:16 or 16:9 project.",
-            "Drag the watermark-free scene_*_clean.png images onto the main track matching each track duration.",
-            "Drag subtitles.srt directly onto the timeline or import via Text -> Local Captions.",
+            "Cách 1 (Nhanh nhất): Xem & tải trực tiếp final_video.mp4 đã dựng sẵn.",
+            "Cách 2 (Chỉnh sửa sâu trên CapCut PC): Giải nén capcut_draft_bundle.zip và copy thư mục capcut_draft vào thư mục CapCut Drafts.",
+            "Cách 3 (Thủ công): Kéo các file scene_*_clean.png, scene_*_voice.mp3 và subtitles.srt vào timeline.",
         ],
     }
     manifest_json = json.dumps(manifest, ensure_ascii=False, indent=2)
