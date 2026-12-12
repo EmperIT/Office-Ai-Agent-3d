@@ -1,9 +1,16 @@
-import json
 import os
 import subprocess
 from typing import Any, Dict, List, Optional
 
 import imageio_ffmpeg
+
+
+def _resolve_scene_video(mission_dir: str, scene_num: int) -> Optional[str]:
+    name = f"scene_{scene_num}.mp4"
+    path = os.path.join(mission_dir, name)
+    if os.path.isfile(path) and os.path.getsize(path) > 1024:
+        return name
+    return None
 
 
 def _resolve_scene_image(mission_dir: str, scene_num: int) -> Optional[str]:
@@ -22,13 +29,48 @@ def _resolve_scene_audio(mission_dir: str, scene_num: int) -> Optional[str]:
     return None
 
 
+def _build_motion_vf(camera_motion: str, frames: int, width: int, height: int, fps: int) -> str:
+    """Build varied camera motion filters (zoom_in, punch_in, zoom_out, pan_left, pan_right) matching editor pacing."""
+    motion = (camera_motion or "zoom_in").strip().lower()
+    pre = (
+        f"scale={width * 2}:{height * 2}:force_original_aspect_ratio=increase,"
+        f"crop={width * 2}:{height * 2},"
+    )
+    if motion == "punch_in":
+        zp = (
+            f"zoompan=z='if(lte(on,1),1.10,min(zoom+0.0005,1.15))':"
+            f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
+        )
+    elif motion == "zoom_out":
+        zp = (
+            f"zoompan=z='if(lte(on,1),1.14,max(1.00,zoom-0.0008))':"
+            f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
+        )
+    elif motion == "pan_left":
+        zp = (
+            f"zoompan=z='1.12':"
+            f"x='max(0,(iw-iw/zoom)*(1-on/{frames}))':y='ih/2-(ih/zoom/2)'"
+        )
+    elif motion == "pan_right":
+        zp = (
+            f"zoompan=z='1.12':"
+            f"x='min(iw-iw/zoom,(iw-iw/zoom)*(on/{frames}))':y='ih/2-(ih/zoom/2)'"
+        )
+    else:
+        zp = (
+            f"zoompan=z='min(zoom+0.0008,1.14)':"
+            f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
+        )
+    return f"{pre}{zp}:d={frames}:s={width}x{height}:fps={fps},format=yuv420p"
+
+
 def render_final_video(
     scenes: List[Dict[str, Any]],
     mission_dir: str,
     aspect_ratio: str = "9:16",
     burn_subtitles: bool = True,
 ) -> Dict[str, Any]:
-    """Assemble clean scene images, Edge-TTS MP3s, Ken Burns motion, and subtitles into final_video.mp4."""
+    """Assemble Google Flow MP4 clips and/or clean images + Edge-TTS MP3s + subtitles into final_video.mp4."""
     ffmpeg_exe = imageio_ffmpeg.get_ffmpeg_exe()
     if not ffmpeg_exe or not os.path.isfile(ffmpeg_exe):
         return {"ok": False, "error": "FFmpeg binary not available from imageio-ffmpeg."}
@@ -45,36 +87,48 @@ def render_final_video(
         for idx, scene in enumerate(scenes, start=1):
             scene_num = int(scene.get("scene_number", idx))
             duration = max(1.2, float(scene.get("duration_sec", 4.5)))
+            vid_name = _resolve_scene_video(mission_dir, scene_num)
             img_name = _resolve_scene_image(mission_dir, scene_num)
             aud_name = _resolve_scene_audio(mission_dir, scene_num)
             seg_name = f"_seg_{scene_num}.mp4"
             frames = max(30, int(round(duration * fps)))
 
-            # Subtle Ken Burns slow zoom-in centered on frame
-            vf_zoom = (
-                f"scale={width * 2}:{height * 2}:force_original_aspect_ratio=increase,"
-                f"crop={width * 2}:{height * 2},"
-                f"zoompan=z='min(zoom+0.0007,1.12)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
-                f":d={frames}:s={width}x{height}:fps={fps},format=yuv420p"
-            )
-
             cmd: List[str] = [ffmpeg_exe, "-y"]
-            if img_name:
+
+            if vid_name:
+                cmd.extend(["-stream_loop", "-1", "-t", f"{duration:.2f}", "-i", vid_name])
+                vf_filter = (
+                    f"scale={width}:{height}:force_original_aspect_ratio=increase,"
+                    f"crop={width}:{height},fps={fps},format=yuv420p"
+                )
+            elif img_name:
                 cmd.extend(["-loop", "1", "-t", f"{duration:.2f}", "-i", img_name])
+                camera_motion = str(scene.get("camera_motion") or ("zoom_in" if idx % 2 == 1 else "punch_in"))
+                vf_filter = _build_motion_vf(camera_motion, frames, width, height, fps)
             else:
-                warnings.append(f"Cảnh #{scene_num}: Thiếu ảnh, dùng nền tạm.")
+                warnings.append(f"Cảnh #{scene_num}: Thiếu video/ảnh, dùng nền tạm.")
                 cmd.extend(["-f", "lavfi", "-t", f"{duration:.2f}", "-i", f"color=c=0x1e293b:s={width}x{height}:r={fps}"])
+                vf_filter = "format=yuv420p"
 
             if aud_name:
                 cmd.extend(["-i", aud_name])
+                af_filter = (
+                    "highpass=f=80,"
+                    "acompressor=threshold=-24dB:ratio=3:attack=5:release=120,"
+                    "alimiter=limit=0.9,"
+                    "loudnorm=I=-14:TP=-1.5:LRA=11"
+                )
             else:
                 cmd.extend(["-f", "lavfi", "-t", f"{duration:.2f}", "-i", "anullsrc=channel_layout=stereo:sample_rate=44100"])
+                af_filter = None
 
-            if img_name:
-                cmd.extend(["-vf", vf_zoom])
-            else:
-                cmd.extend(["-vf", "format=yuv420p"])
-
+            cmd.extend([
+                "-map", "0:v:0",
+                "-map", "1:a:0",
+                "-vf", vf_filter,
+            ])
+            if af_filter:
+                cmd.extend(["-af", af_filter])
             cmd.extend([
                 "-c:v", "libx264",
                 "-preset", "veryfast",
@@ -125,8 +179,8 @@ def render_final_video(
         burned = False
         if burn_subtitles and os.path.isfile(srt_path) and os.path.getsize(srt_path) > 0:
             sub_style = (
-                "FontName=Arial,FontSize=15,PrimaryColour=&H00FFFFFF,"
-                "OutlineColour=&H00000000,BackColour=&H66000000,BorderStyle=3,Outline=1,MarginV=36"
+                "FontName=Arial,FontSize=15,Bold=1,PrimaryColour=&H00FFFFFF,"
+                "OutlineColour=&H00000000,BackColour=&H00000000,BorderStyle=1,Outline=2.5,Shadow=1,MarginV=42"
             )
             sub_proc = subprocess.run(
                 [

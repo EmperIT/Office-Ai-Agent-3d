@@ -122,6 +122,16 @@ def init_db() -> None:
                     total_missions_completed INTEGER NOT NULL DEFAULT 0,
                     daily_stats_json TEXT NOT NULL DEFAULT '{}'
                 );
+
+                CREATE TABLE IF NOT EXISTS dev_tasks (
+                    task_id TEXT PRIMARY KEY,
+                    mission_id TEXT NOT NULL,
+                    title TEXT NOT NULL DEFAULT '',
+                    dev_brief TEXT NOT NULL DEFAULT '',
+                    status TEXT NOT NULL DEFAULT 'QUEUED',
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                );
                 """
             )
 
@@ -500,3 +510,65 @@ def record_ledger_mission_complete_db() -> Dict[str, Any]:
             }
         finally:
             conn.close()
+
+
+def upsert_dev_task_db(
+    task_id: str,
+    mission_id: str,
+    title: str,
+    dev_brief: str,
+    status: str = "QUEUED",
+) -> Dict[str, Any]:
+    init_db()
+    now_iso = datetime.now(timezone.utc).isoformat()
+    with _db_lock:
+        conn = _connect()
+        try:
+            existing = conn.execute("SELECT created_at FROM dev_tasks WHERE task_id = ?", (task_id,)).fetchone()
+            created_at = existing["created_at"] if existing else now_iso
+            conn.execute(
+                """
+                INSERT INTO dev_tasks (task_id, mission_id, title, dev_brief, status, created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(task_id) DO UPDATE SET
+                    title = excluded.title,
+                    dev_brief = excluded.dev_brief,
+                    status = excluded.status,
+                    updated_at = excluded.updated_at
+                """,
+                (task_id, mission_id, title, dev_brief, status, created_at, now_iso),
+            )
+            conn.commit()
+            row = conn.execute("SELECT * FROM dev_tasks WHERE task_id = ?", (task_id,)).fetchone()
+            return dict(row)
+        finally:
+            conn.close()
+
+
+def list_dev_tasks_db() -> List[Dict[str, Any]]:
+    init_db()
+    with _db_lock:
+        conn = _connect()
+        try:
+            rows = conn.execute("SELECT * FROM dev_tasks ORDER BY updated_at DESC").fetchall()
+            return [dict(r) for r in rows]
+        finally:
+            conn.close()
+
+
+def update_dev_task_status_db(task_id: str, status: str) -> Optional[Dict[str, Any]]:
+    init_db()
+    now_iso = datetime.now(timezone.utc).isoformat()
+    with _db_lock:
+        conn = _connect()
+        try:
+            conn.execute(
+                "UPDATE dev_tasks SET status = ?, updated_at = ? WHERE task_id = ?",
+                (status, now_iso, task_id),
+            )
+            conn.commit()
+            row = conn.execute("SELECT * FROM dev_tasks WHERE task_id = ?", (task_id,)).fetchone()
+            return dict(row) if row else None
+        finally:
+            conn.close()
+

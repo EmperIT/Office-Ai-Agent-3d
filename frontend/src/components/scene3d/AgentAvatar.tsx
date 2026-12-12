@@ -19,6 +19,8 @@ function getAgentDeskOffset(id: string, zone: string, isMoving: boolean): [numbe
   if (id === 'ceo' && zone === 'AI_CORE') return [1.15, -0.55];
   if (id === 'visual_artist' && zone === 'CREATIVE_STUDIO') return [1.2, 0.05];
   if (id === 'media_director' && zone === 'CREATIVE_STUDIO') return [-1.2, 0.05];
+  if (id === 'video_editor' && zone === 'PUBLISH_CENTER') return [-1.35, 0.05];
+  if (id === 'capcut_producer' && zone === 'PUBLISH_CENTER') return [1.35, 0.05];
   if (id === 'voice_producer' && zone === 'VOICE_LAB') return [-0.65, -0.55];
   if (id === 'dev_architect' && zone === 'DEV_CORE') return [1.15, -0.55];
   return [0, 0.08];
@@ -48,6 +50,14 @@ const RoleProp: React.FC<{ id: string }> = ({ id }) => {
       <mesh position={[0.28, 0.72, 0.2]} rotation={[-0.35, -0.3, 0]}>
         <boxGeometry args={[0.22, 0.16, 0.018]} />
         <meshStandardMaterial color="#ec4899" emissive="#f472b6" emissiveIntensity={0.45} />
+      </mesh>
+    );
+  }
+  if (id === 'capcut_producer') {
+    return (
+      <mesh position={[-0.28, 0.74, 0.22]} rotation={[-0.2, 0.25, 0]}>
+        <boxGeometry args={[0.24, 0.16, 0.022]} />
+        <meshStandardMaterial color="#0d9488" emissive="#14b8a6" emissiveIntensity={0.5} />
       </mesh>
     );
   }

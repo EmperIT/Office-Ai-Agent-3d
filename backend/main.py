@@ -19,7 +19,9 @@ from core.office_db import (
     delete_style_kit,
     get_style_kit,
     init_db,
+    list_dev_tasks_db,
     list_style_kits,
+    update_dev_task_status_db,
     upsert_style_kit,
 )
 from orchestrator import (
@@ -29,6 +31,13 @@ from orchestrator import (
     get_mission_details,
     get_mission_file_path,
     list_missions_index,
+    parse_json_safe,
+    queue_dev_task_from_plan,
+    resolve_pipeline,
+    revise_dispatch_plan,
+    run_mission_capcut_approve,
+    run_mission_capcut_instruction,
+    run_mission_capcut_sync,
     run_mission_image_generation,
     run_mission_video_render,
     run_mission_voice_generation,
@@ -69,11 +78,17 @@ DEFAULT_AGENT_CONFIGS = {
     "voice_producer": {"model": "edge-tts-vi", "thinking_level": "MINIMAL"},
     "visual_artist": {"model": "gemini-2.5-flash-image", "thinking_level": "MINIMAL"},
     "video_editor": {"model": "ffmpeg-capcut-local", "thinking_level": "MINIMAL"},
+    "capcut_producer": {"model": "gemini-4-hydrogen", "thinking_level": "LOW"},
     "qa_publisher": {"model": "gemini-4-hydrogen", "thinking_level": "LOW"},
 }
 
 
-def get_initial_state(prompt: str, style_kit_id: str = "tech_review_fast", control_mode: str = "strict"):
+def get_initial_state(
+    prompt: str,
+    style_kit_id: str = "tech_review_fast",
+    control_mode: str = "strict",
+    dispatch_mode: str = "discuss",
+):
     mission_id = f"mission_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}_{uuid.uuid4().hex[:6]}"
     style_kit = get_style_kit(style_kit_id)
     return {
@@ -82,6 +97,8 @@ def get_initial_state(prompt: str, style_kit_id: str = "tech_review_fast", contr
         "style_kit_id": style_kit["id"],
         "style_kit": style_kit,
         "control_mode": control_mode if control_mode in ("strict", "standard") else "strict",
+        "dispatch_mode": dispatch_mode if dispatch_mode in ("discuss", "direct_video") else "discuss",
+        "target_floors": ["video_floor"],
         "pipeline": [],
         "artifacts": {},
         "rnd_scratchpad": [],
@@ -151,7 +168,17 @@ def get_initial_state(prompt: str, style_kit_id: str = "tech_review_fast", contr
                 "current_model": DEFAULT_AGENT_CONFIGS["video_editor"]["model"],
                 "thinking_level": DEFAULT_AGENT_CONFIGS["video_editor"]["thinking_level"],
                 "context_tokens": 0,
-                "current_task": "Chờ dựng MP4 & CapCut",
+                "current_task": "Chờ dựng MP4 & SRT",
+                "active_artifacts": [],
+            },
+            "capcut_producer": {
+                "zone": "PUBLISH_CENTER",
+                "target_zone": None,
+                "status": "IDLE",
+                "current_model": DEFAULT_AGENT_CONFIGS["capcut_producer"]["model"],
+                "thinking_level": DEFAULT_AGENT_CONFIGS["capcut_producer"]["thinking_level"],
+                "context_tokens": 0,
+                "current_task": "Sẵn sàng đồng bộ CapCut PC",
                 "active_artifacts": [],
             },
             "qa_publisher": {
@@ -192,6 +219,7 @@ async def office_websocket(websocket: WebSocket, session_id: str):
         "ledger": get_ledger_summary(),
         "style_kits": list_style_kits(),
         "voices": VIETNAMESE_VOICES,
+        "dev_tasks": list_dev_tasks_db(),
     })
 
     # Restore paused / active session state from SQLite checkpointer on reconnect
@@ -215,32 +243,74 @@ async def office_websocket(websocket: WebSocket, session_id: str):
                 if action == "START_MISSION":
                     style_kit_id = command.get("style_kit_id") or "tech_review_fast"
                     control_mode = command.get("control_mode") or "strict"
+                    dispatch_mode = command.get("dispatch_mode") or "discuss"
                     initial_state = get_initial_state(
                         command["prompt"],
                         style_kit_id=style_kit_id,
                         control_mode=control_mode,
+                        dispatch_mode=dispatch_mode,
                     )
                     await stream_graph_events(websocket, initial_state, config)
 
+                elif action == "DISCUSS_DISPATCH":
+                    feedback = str(command.get("feedback") or "").strip()
+                    if not feedback:
+                        continue
+                    snap = await office_graph.aget_state(config)
+                    if snap and snap.values:
+                        revised_state = await revise_dispatch_plan(snap.values, feedback)
+                        await office_graph.aupdate_state(config, {
+                            "artifacts": revised_state["artifacts"],
+                            "target_floors": revised_state["target_floors"],
+                            "pipeline": revised_state["pipeline"],
+                            "ui_agents": revised_state["ui_agents"],
+                            "total_tokens_used": revised_state["total_tokens_used"],
+                            "estimated_cost_usd": revised_state["estimated_cost_usd"],
+                        })
+                        snap_after = await office_graph.aget_state(config)
+                        if snap_after and snap_after.values:
+                            await websocket.send_json({
+                                "type": "STATE_UPDATE",
+                                "payload": build_ui_payload(snap_after.values),
+                            })
+
                 elif action == "APPROVE_AND_RESUME":
                     updated_artifacts = command.get("edited_artifacts", {})
+                    snap = await office_graph.aget_state(config)
+                    current_values = snap.values if snap and snap.values else {}
+                    pending = current_values.get("pending_approval") or {}
+
                     update_patch = {
                         "artifacts": updated_artifacts,
                         "pending_approval": None,
                         "is_approved": True,
                     }
+
+                    if pending.get("gate_type") == "DISPATCH":
+                        raw_floors = command.get("target_floors")
+                        plan_dict = parse_json_safe(updated_artifacts.get("project_plan.json", ""))
+                        if isinstance(raw_floors, list):
+                            floors = [f for f in ("video_floor", "dev_floor") if f in raw_floors] or ["video_floor"]
+                        else:
+                            floors = current_values.get("target_floors", ["video_floor"])
+                        update_patch["target_floors"] = floors
+                        update_patch["pipeline"] = resolve_pipeline(plan_dict, floors)
+
+                        if "dev_floor" in floors:
+                            merged_for_dev = copy.deepcopy(current_values)
+                            merged_for_dev["artifacts"] = updated_artifacts
+                            queue_dev_task_from_plan(merged_for_dev)
+
                     if command.get("style_kit_id"):
                         kit = get_style_kit(command.get("style_kit_id"))
                         if command.get("tts_voice"):
                             kit["tts_voice"] = command["tts_voice"]
                         update_patch["style_kit_id"] = kit["id"]
                         update_patch["style_kit"] = kit
-                    elif command.get("tts_voice"):
-                        snap = await office_graph.aget_state(config)
-                        if snap and snap.values and snap.values.get("style_kit"):
-                            kit = copy.deepcopy(snap.values["style_kit"])
-                            kit["tts_voice"] = command["tts_voice"]
-                            update_patch["style_kit"] = kit
+                    elif command.get("tts_voice") and current_values.get("style_kit"):
+                        kit = copy.deepcopy(current_values["style_kit"])
+                        kit["tts_voice"] = command["tts_voice"]
+                        update_patch["style_kit"] = kit
 
                     await office_graph.aupdate_state(config, update_patch)
                     await stream_graph_events(websocket, None, config)
@@ -265,6 +335,27 @@ async def office_websocket(websocket: WebSocket, session_id: str):
                     target_mission_id = command.get("mission_id", "")
                     base_agents = get_initial_state("")["ui_agents"]
                     await run_mission_video_render(target_mission_id, base_agents, websocket.send_json)
+
+                elif action == "SYNC_TO_CAPCUT":
+                    target_mission_id = command.get("mission_id", "")
+                    base_agents = get_initial_state("")["ui_agents"]
+                    await run_mission_capcut_sync(target_mission_id, base_agents, websocket.send_json)
+
+                elif action == "UPDATE_CAPCUT_PROJECT":
+                    target_mission_id = command.get("mission_id", "")
+                    instruction = command.get("instruction", "")
+                    base_agents = get_initial_state("")["ui_agents"]
+                    await run_mission_capcut_instruction(
+                        target_mission_id,
+                        instruction,
+                        base_agents,
+                        websocket.send_json,
+                    )
+
+                elif action == "APPROVE_CAPCUT_FINAL":
+                    target_mission_id = command.get("mission_id", "")
+                    base_agents = get_initial_state("")["ui_agents"]
+                    await run_mission_capcut_approve(target_mission_id, base_agents, websocket.send_json)
 
                 elif action == "PATCH_AGENT_ARTIFACT":
                     target_mission_id = command.get("mission_id", "")
@@ -408,3 +499,21 @@ def download_capcut_draft_zip(mission_id: str):
         media_type="application/zip",
         filename=f"{safe_id}_capcut_draft.zip",
     )
+
+
+class DevTaskStatusPayload(BaseModel):
+    status: str
+
+
+@app.get("/api/dev-tasks")
+def api_list_dev_tasks():
+    return {"dev_tasks": list_dev_tasks_db()}
+
+
+@app.post("/api/dev-tasks/{task_id}/status")
+def api_update_dev_task_status(task_id: str, payload: DevTaskStatusPayload):
+    updated = update_dev_task_status_db(task_id, payload.status)
+    if not updated:
+        raise HTTPException(status_code=404, detail="Dev task not found")
+    return {"dev_task": updated, "dev_tasks": list_dev_tasks_db()}
+

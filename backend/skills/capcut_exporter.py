@@ -15,6 +15,50 @@ def format_srt_timestamp(total_ms: int) -> str:
     return f"{hours:02d}:{minutes:02d}:{seconds:02d},{millis:03d}"
 
 
+_VALID_CAMERA_MOTIONS = ("zoom_in", "punch_in", "zoom_out", "pan_left", "pan_right")
+
+
+def _split_caption_phrases(text: str, start_ms: int, end_ms: int, max_chars: int = 34) -> List[tuple[int, int, str]]:
+    """Split a scene voiceover into punchy short-form caption beats (<= max_chars per overlay)."""
+    clean = " ".join((text or "").split()).strip()
+    if not clean:
+        return []
+
+    words = clean.split(" ")
+    chunks: List[str] = []
+    buf: List[str] = []
+    for w in words:
+        candidate = " ".join([*buf, w])
+        if buf and len(candidate) > max_chars:
+            chunks.append(" ".join(buf))
+            buf = [w]
+        else:
+            buf.append(w)
+        if len(buf) >= 2 and w.endswith((".", "!", "?", ";", ",")):
+            chunks.append(" ".join(buf))
+            buf = []
+    if buf:
+        chunks.append(" ".join(buf))
+
+    if len(chunks) <= 1 or end_ms <= start_ms:
+        return [(start_ms, end_ms, clean)]
+
+    total_chars = sum(max(1, len(c)) for c in chunks)
+    total_ms = end_ms - start_ms
+    cur = start_ms
+    timed: List[tuple[int, int, str]] = []
+    for idx, chunk in enumerate(chunks):
+        if idx == len(chunks) - 1:
+            c_end = end_ms
+        else:
+            share = int(round(total_ms * (max(1, len(chunk)) / total_chars)))
+            c_end = min(end_ms, max(cur + 450, cur + share))
+        if c_end > cur:
+            timed.append((cur, c_end, chunk))
+            cur = c_end
+    return timed or [(start_ms, end_ms, clean)]
+
+
 def parse_storyboard_scenes(raw_storyboard: str) -> List[Dict[str, Any]]:
     """Parse storyboard JSON supporting both {'scenes': [...]} and [...] payloads."""
     cleaned = (raw_storyboard or "").strip()
@@ -40,9 +84,16 @@ def parse_storyboard_scenes(raw_storyboard: str) -> List[Dict[str, Any]]:
         except (TypeError, ValueError):
             duration = 5.0
         duration = max(0.5, duration)
+        raw_media_type = str(item.get("media_type", "")).strip().lower()
+        media_type = raw_media_type if raw_media_type in ("video", "image") else "image"
+        raw_motion = str(item.get("camera_motion", "")).strip().lower()
+        default_motion = _VALID_CAMERA_MOTIONS[(idx - 1) % len(_VALID_CAMERA_MOTIONS)]
+        camera_motion = raw_motion if raw_motion in _VALID_CAMERA_MOTIONS else default_motion
         entry: Dict[str, Any] = {
             "scene_number": int(item.get("scene_number", idx)),
             "duration_sec": duration,
+            "media_type": media_type,
+            "camera_motion": camera_motion,
             "visual_prompt": str(item.get("visual_prompt", "")).strip(),
             "voiceover_vi": str(item.get("voiceover_vi", "")).strip(),
         }
@@ -50,6 +101,13 @@ def parse_storyboard_scenes(raw_storyboard: str) -> List[Dict[str, Any]]:
             entry["voice_file"] = str(item["voice_file"]).strip()
         normalized.append(entry)
     return normalized
+
+
+def _resolve_scene_video(artifacts_dir: str, scene_number: int) -> Optional[str]:
+    video_name = f"scene_{scene_number}.mp4"
+    if os.path.isfile(os.path.join(artifacts_dir, video_name)):
+        return video_name
+    return None
 
 
 def _resolve_scene_image(artifacts_dir: str, scene_number: int) -> Optional[str]:
@@ -94,18 +152,20 @@ def export_capcut_draft(
     for idx, scene in enumerate(scenes, start=1):
         scene_num = int(scene.get("scene_number", idx))
         dur_us = max(500_000, int(round(float(scene.get("duration_sec", 4.0)) * 1_000_000)))
+        video_clip_file = _resolve_scene_video(artifacts_dir, scene_num)
         img_file = _resolve_scene_image(artifacts_dir, scene_num)
         voice_file = _resolve_scene_voice(artifacts_dir, scene_num)
         voiceover = str(scene.get("voiceover_vi", "")).strip() or f"Cảnh {scene_num}"
 
-        if img_file:
+        visual_file = video_clip_file or img_file
+        if visual_file:
             mat_id = str(uuid.uuid4()).upper()
-            img_path = os.path.abspath(os.path.join(artifacts_dir, img_file))
+            visual_path = os.path.abspath(os.path.join(artifacts_dir, visual_file))
             video_materials.append({
                 "id": mat_id,
-                "type": "photo",
-                "path": img_path,
-                "material_name": img_file,
+                "type": "video" if video_clip_file else "photo",
+                "path": visual_path,
+                "material_name": visual_file,
                 "width": canvas_w,
                 "height": canvas_h,
                 "duration": dur_us,
@@ -206,6 +266,7 @@ def build_capcut_draft_zip(artifacts_dir: str) -> str:
                 continue
             if (
                 fname.endswith("_clean.png")
+                or (fname.startswith("scene_") and fname.endswith(".mp4"))
                 or fname.endswith("_voice.mp3")
                 or fname in ("subtitles.srt", "capcut_package_manifest.json", "storyboard.json")
             ):
@@ -224,6 +285,7 @@ def export_capcut_package(
     scenes = parse_storyboard_scenes(raw_storyboard)
 
     srt_blocks: List[str] = []
+    srt_index = 1
     timeline_tracks: List[Dict[str, Any]] = []
     cursor_ms = 0
 
@@ -236,22 +298,33 @@ def export_capcut_package(
         start_tc = format_srt_timestamp(start_ms)
         end_tc = format_srt_timestamp(end_ms)
         voiceover = scene["voiceover_vi"] or f"Scene {scene['scene_number']}"
+        video_clip_file = _resolve_scene_video(artifacts_dir, scene["scene_number"])
         image_file = _resolve_scene_image(artifacts_dir, scene["scene_number"])
         voice_file = _resolve_scene_voice(artifacts_dir, scene["scene_number"])
+        media_type = scene.get("media_type") or ("video" if video_clip_file else "image")
+        camera_motion = scene.get("camera_motion") or _VALID_CAMERA_MOTIONS[(idx - 1) % len(_VALID_CAMERA_MOTIONS)]
 
-        srt_blocks.append(f"{idx}\n{start_tc} --> {end_tc}\n{voiceover}")
+        for c_start, c_end, c_text in _split_caption_phrases(voiceover, start_ms, end_ms):
+            srt_blocks.append(f"{srt_index}\n{format_srt_timestamp(c_start)} --> {format_srt_timestamp(c_end)}\n{c_text}")
+            srt_index += 1
+
         track: Dict[str, Any] = {
             "scene_number": scene["scene_number"],
             "start_sec": round(start_ms / 1000.0, 3),
             "end_sec": round(end_ms / 1000.0, 3),
             "duration_sec": scene["duration_sec"],
+            "media_type": media_type,
+            "camera_motion": camera_motion,
             "start_srt": start_tc,
             "end_srt": end_tc,
             "visual_prompt": scene["visual_prompt"],
             "voiceover_vi": voiceover,
+            "video_clip_file": video_clip_file,
             "image_file": image_file,
             "voice_file": voice_file,
         }
+        if video_clip_file:
+            track["video_clip_path"] = os.path.abspath(os.path.join(artifacts_dir, video_clip_file))
         if image_file:
             track["image_path"] = os.path.abspath(os.path.join(artifacts_dir, image_file))
         if voice_file:
@@ -273,7 +346,11 @@ def export_capcut_package(
         "storyboard_file": "storyboard.json",
         "capcut_draft_dir": "capcut_draft",
         "video_file": video_file,
-        "visual_assets": [t["image_file"] for t in timeline_tracks if t.get("image_file")],
+        "visual_assets": [
+            t.get("video_clip_file") or t.get("image_file")
+            for t in timeline_tracks
+            if t.get("video_clip_file") or t.get("image_file")
+        ],
         "audio_assets": [t["voice_file"] for t in timeline_tracks if t.get("voice_file")],
         "assets_directory": os.path.abspath(artifacts_dir),
         "timeline_tracks": timeline_tracks,

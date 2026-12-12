@@ -205,10 +205,13 @@ export const OfficeScene: React.FC<Props> = ({
           size={[5.4, 3.8]}
           floorColor="#eff6ff"
           accentColor="#059669"
-          title="Dựng & Đăng bài"
-          metricText={`${completedMissions} xong`}
-          desks={[[0, -0.2]]}
-          isActive={isDeptActive('video_editor')}
+          title="Dựng & CapCut PC"
+          metricText={isDeptActive('capcut_producer') ? 'Đẩy CapCut' : `${completedMissions} xong`}
+          desks={[
+            [-1.35, -0.2],
+            [1.35, -0.2],
+          ]}
+          isActive={isDeptActive('video_editor') || isDeptActive('capcut_producer')}
         />
 
         {/* Front Row Rooms */}
@@ -469,7 +472,8 @@ export const OfficeScene: React.FC<Props> = ({
             <span style={{ color: '#94a3b8', fontWeight: 800 }}>➔</span>
 
             {[
-              { id: 'video_editor', step: '5. MP4 & CapCut' },
+              { id: 'video_editor', step: '5A. FFmpeg MP4' },
+              { id: 'capcut_producer', step: '5B. CapCut PC' },
               { id: 'qa_publisher', step: '6. QA & SEO' },
             ].map((node, idx) => {
               const st = getBadgeStyle(agents[node.id]?.status);
@@ -494,7 +498,7 @@ export const OfficeScene: React.FC<Props> = ({
                       {agents[node.id]?.current_task}
                     </div>
                   </div>
-                  {idx === 0 && <span style={{ color: '#94a3b8', fontWeight: 800 }}>➔</span>}
+                  {idx < 2 && <span style={{ color: '#94a3b8', fontWeight: 800 }}>➔</span>}
                 </React.Fragment>
               );
             })}

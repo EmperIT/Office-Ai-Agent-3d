@@ -1,5 +1,10 @@
 import React, { useState } from 'react';
-import { type ControlMode, type StyleKit, type VoiceOption } from '../../types/office';
+import {
+  type ControlMode,
+  type DispatchMode,
+  type StyleKit,
+  type VoiceOption,
+} from '../../types/office';
 
 interface Props {
   prompt: string;
@@ -7,9 +12,11 @@ interface Props {
   styleKits: StyleKit[];
   selectedStyleKitId: string;
   controlMode: ControlMode;
+  dispatchMode: DispatchMode;
   voices: VoiceOption[];
   onSelectStyleKit: (id: string) => void;
   onChangeControlMode: (mode: ControlMode) => void;
+  onChangeDispatchMode: (mode: DispatchMode) => void;
   onSaveStyleKit: (kit: Partial<StyleKit>) => Promise<void>;
   onChange: (val: string) => void;
   onSubmit: () => void;
@@ -21,9 +28,11 @@ export const CommandBar: React.FC<Props> = ({
   styleKits,
   selectedStyleKitId,
   controlMode,
+  dispatchMode,
   voices,
   onSelectStyleKit,
   onChangeControlMode,
+  onChangeDispatchMode,
   onSaveStyleKit,
   onChange,
   onSubmit,
@@ -64,7 +73,7 @@ export const CommandBar: React.FC<Props> = ({
         bottom: 16,
         left: '50%',
         transform: 'translateX(-50%)',
-        width: 'min(920px, 95%)',
+        width: 'min(980px, 95%)',
         zIndex: 20,
       }}
     >
@@ -205,14 +214,15 @@ export const CommandBar: React.FC<Props> = ({
       >
         <span style={{ color: connected ? '#16a34a' : '#dc2626', fontSize: '11px' }}>●</span>
 
+        {/* Master Dispatch Mode vs Direct Floor 1 */}
         <button
           type="button"
-          onClick={() => onChangeControlMode(controlMode === 'strict' ? 'standard' : 'strict')}
-          title="Chế độ kiểm soát: Duyệt từng bước (Chiến lược + Kịch bản) hoặc 1 Cổng duyệt Kịch bản"
+          onClick={() => onChangeDispatchMode(dispatchMode === 'discuss' ? 'direct_video' : 'discuss')}
+          title="Qua Điều phối: Tổng Điều Phối trình bày kế hoạch để bạn bàn luận & chốt tầng trước | Thẳng Tầng 1: Bỏ qua bước bàn tuyến"
           style={{
-            background: controlMode === 'strict' ? '#fef3c7' : '#eff6ff',
-            color: controlMode === 'strict' ? '#b45309' : '#1d4ed8',
-            border: controlMode === 'strict' ? '1px solid #f59e0b' : '1px solid #bfdbfe',
+            background: dispatchMode === 'discuss' ? '#e0f2fe' : '#f1f5f9',
+            color: dispatchMode === 'discuss' ? '#0369a1' : '#334155',
+            border: dispatchMode === 'discuss' ? '1px solid #7dd3fc' : '1px solid #cbd5e1',
             borderRadius: '8px',
             padding: '5px 9px',
             fontSize: '11px',
@@ -221,7 +231,27 @@ export const CommandBar: React.FC<Props> = ({
             whiteSpace: 'nowrap',
           }}
         >
-          {controlMode === 'strict' ? '🔒 Duyệt từng bước' : '⚡ 1 Cổng Kịch bản'}
+          {dispatchMode === 'discuss' ? '💠 Qua Điều phối' : '🎬 Thẳng Tầng 1'}
+        </button>
+
+        {/* Strict Gate vs Standard inside Floor 1 */}
+        <button
+          type="button"
+          onClick={() => onChangeControlMode(controlMode === 'strict' ? 'standard' : 'strict')}
+          title="Chế độ duyệt dưới Tầng 1: Duyệt từng bước (Chiến lược + Kịch bản) hoặc 1 Cổng Kịch bản"
+          style={{
+            background: controlMode === 'strict' ? '#fef3c7' : '#eff6ff',
+            color: controlMode === 'strict' ? '#b45309' : '#1d4ed8',
+            border: controlMode === 'strict' ? '1px solid #f59e0b' : '1px solid #bfdbfe',
+            borderRadius: '8px',
+            padding: '5px 8px',
+            fontSize: '11px',
+            fontWeight: 800,
+            cursor: 'pointer',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          {controlMode === 'strict' ? '🔒 Duyệt từng bước' : '⚡ 1 Cổng'}
         </button>
 
         <select
@@ -234,9 +264,9 @@ export const CommandBar: React.FC<Props> = ({
             border: '1px solid #cbd5e1',
             borderRadius: '8px',
             padding: '5px 8px',
-            fontSize: '11.5px',
+            fontSize: '11px',
             fontWeight: 700,
-            maxWidth: '185px',
+            maxWidth: '165px',
             outline: 'none',
             cursor: 'pointer',
           }}
@@ -271,13 +301,17 @@ export const CommandBar: React.FC<Props> = ({
           value={prompt}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && onSubmit()}
-          placeholder="Nhập chủ đề video... (Agent sẽ dừng chờ bạn duyệt tại cổng 🔒)"
+          placeholder={
+            dispatchMode === 'discuss'
+              ? 'Giao yêu cầu cho Tổng Điều Phối (sẽ trình kế hoạch để bạn bàn luận & chốt tầng)...'
+              : 'Giao thẳng cho Tầng 1 Video (sẽ dừng duyệt Chiến lược & Kịch bản)...'
+          }
           style={{
             flex: 1,
             background: 'transparent',
             border: 'none',
             color: '#0f172a',
-            fontSize: '13px',
+            fontSize: '12.5px',
             outline: 'none',
           }}
         />

@@ -27,12 +27,17 @@ export default function App() {
     isGeneratingImages,
     isGeneratingVoice,
     isRenderingVideo,
+    isSyncingCapCut,
+    isDiscussing,
     imagesRefreshTick,
     agentScreens,
     clearNewArtifacts,
     generateMissionImages,
     generateMissionVoice,
     renderMissionVideo,
+    syncToCapCut,
+    updateCapCutProject,
+    approveCapCutFinal,
     patchAgentArtifact,
     agents,
     artifacts,
@@ -48,12 +53,17 @@ export default function App() {
     setSelectedStyleKitId,
     controlMode,
     setControlMode,
+    dispatchMode,
+    setDispatchMode,
+    devTasks,
+    updateDevTaskStatus,
     saveStyleKit,
     voices,
     pendingApproval,
     logs,
     availableModels,
     startMission,
+    discussDispatch,
     approveAndResume,
     updateAgentConfig,
   } = useOfficeSocket('ws://localhost:8000/ws/office/room_1');
@@ -118,9 +128,7 @@ export default function App() {
         onOpenArtifacts={handleOpenArtifacts}
         isLiteMode={isLiteMode}
         onToggleLiteMode={() => setIsLiteMode((prev) => !prev)}
-        onRunDefault={() => {
-          if (!isDevFloor) startMission(prompt);
-        }}
+        onRunDefault={() => startMission(prompt)}
       />
 
       <div style={{ flex: 1, display: 'flex', position: 'relative', overflow: 'hidden' }}>
@@ -140,7 +148,7 @@ export default function App() {
                 isDevFloor
                   ? [
                       '[Tầng 2 - Dev Studio] Khung không gian riêng đã sẵn sàng cho Team Kỹ thuật.',
-                      '[Phạm vi] Chỉnh sửa tại frontend/src/departments/dev_studio/ & backend/departments/dev_studio/',
+                      `[Hàng đợi Tầng 2] Hiện có ${devTasks.length} nhiệm vụ được Tổng Điều Phối gửi lên.`,
                     ]
                   : logs
               }
@@ -152,6 +160,8 @@ export default function App() {
           ) : isDevFloor ? (
             <DevFloorScene
               agents={devAgents}
+              devTasks={devTasks}
+              onUpdateDevTaskStatus={updateDevTaskStatus}
               selectedAgent={selectedAgent}
               onSelectAgent={setSelectedAgent}
               isLiteMode={isLiteMode}
@@ -191,77 +201,47 @@ export default function App() {
             />
           )}
 
-          {!isDevFloor && pendingApproval && (
+          {pendingApproval && (
             <ApprovalModal
               key={`${missionId}-${approvalArtifactKey}-${approvalInitialContent.length}`}
               pendingApproval={pendingApproval}
               initialContent={approvalInitialContent}
               planContent={artifacts['project_plan.json']}
               voices={voices}
-              onApprove={(edited, ttsVoice) =>
-                approveAndResume({ ...artifacts, [approvalArtifactKey]: edited }, ttsVoice)
-              }
+              isDiscussing={isDiscussing}
+              onDiscussDispatch={discussDispatch}
+              onApprove={(edited, ttsVoice, targetFloors) => {
+                approveAndResume(
+                  { ...artifacts, [approvalArtifactKey]: edited },
+                  ttsVoice,
+                  targetFloors
+                );
+                if (
+                  pendingApproval.gate_type === 'DISPATCH' &&
+                  targetFloors?.includes('dev_floor') &&
+                  !targetFloors.includes('video_floor')
+                ) {
+                  handleFloorChange('dev');
+                }
+              }}
             />
           )}
 
-          {isDevFloor ? (
-            <div
-              style={{
-                position: 'absolute',
-                bottom: 16,
-                left: '50%',
-                transform: 'translateX(-50%)',
-                width: 'min(860px, 94%)',
-                background: 'rgba(255, 255, 255, 0.96)',
-                backdropFilter: 'blur(12px)',
-                border: '1px solid #a7f3d0',
-                borderRadius: '14px',
-                padding: '10px 16px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: '12px',
-                boxShadow: '0 10px 28px rgba(15, 23, 42, 0.12)',
-                zIndex: 20,
-              }}
-            >
-              <div style={{ fontSize: '12.5px', color: '#065f46', fontWeight: 600 }}>
-                💻 <strong>Tầng 2 (Dev Studio)</strong> đang ở chế độ Khung chờ bàn giao — Đội Kỹ thuật có toàn quyền tùy biến tại{' '}
-                <code>departments/dev_studio/</code>.
-              </div>
-              <button
-                type="button"
-                onClick={() => handleFloorChange('video')}
-                style={{
-                  background: '#2563eb',
-                  color: '#ffffff',
-                  border: 'none',
-                  borderRadius: '8px',
-                  padding: '6px 12px',
-                  fontSize: '11.5px',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                Về Tầng 1: Xưởng Video
-              </button>
-            </div>
-          ) : (
-            <CommandBar
-              prompt={prompt}
-              connected={connected}
-              styleKits={styleKits}
-              selectedStyleKitId={selectedStyleKitId}
-              controlMode={controlMode}
-              voices={voices}
-              onSelectStyleKit={setSelectedStyleKitId}
-              onChangeControlMode={setControlMode}
-              onSaveStyleKit={saveStyleKit}
-              onChange={setPrompt}
-              onSubmit={() => startMission(prompt)}
-            />
-          )}
+          <CommandBar
+            prompt={prompt}
+            connected={connected}
+            styleKits={styleKits}
+            selectedStyleKitId={selectedStyleKitId}
+            controlMode={controlMode}
+            dispatchMode={dispatchMode}
+            voices={voices}
+            onSelectStyleKit={setSelectedStyleKitId}
+            onChangeControlMode={setControlMode}
+            onChangeDispatchMode={setDispatchMode}
+            onSaveStyleKit={saveStyleKit}
+            onChange={setPrompt}
+            onSubmit={() => startMission(prompt)}
+          />
         </main>
       </div>
 
@@ -275,10 +255,14 @@ export default function App() {
         isGeneratingImages={isGeneratingImages}
         isGeneratingVoice={isGeneratingVoice}
         isRenderingVideo={isRenderingVideo}
+        isSyncingCapCut={isSyncingCapCut}
         imagesRefreshTick={imagesRefreshTick}
         onGenerateImages={generateMissionImages}
         onGenerateVoice={generateMissionVoice}
         onRenderVideo={renderMissionVideo}
+        onSyncToCapCut={syncToCapCut}
+        onUpdateCapCut={updateCapCutProject}
+        onApproveCapCutFinal={approveCapCutFinal}
         onPatchArtifact={patchAgentArtifact}
       />
     </div>

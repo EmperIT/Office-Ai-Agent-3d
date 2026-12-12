@@ -24,13 +24,18 @@ def run_media_agent(
     cta_template = kit.get("cta_template", "Hãy follow kênh để xem thêm nội dung hữu ích.")
 
     sys_instruct = (
-        "You are an AI Video Creative Director. Write a high-retention ~45-60s video storyboard (4-6 scenes) "
+        "You are an AI Video Creative Director applying professional short-form editing rules "
+        "(3-second hook discipline, narrative arc Hook -> Problem -> Solution/Proof -> CTA, "
+        "and pacing variety — never repeat the same energy or framing across 3 consecutive scenes). "
+        "Write a high-retention ~35-55s video storyboard (4-6 scenes) "
         'as pure JSON with top-level keys "style_bible" (1 concise English sentence locking character/palette consistency) '
         'and "scenes" (array). Each item in "scenes" MUST contain:\n'
         '- "scene_number" (int, starting at 1)\n'
-        '- "duration_sec" (number, estimated speaking seconds, e.g. 6-12)\n'
-        '- "visual_prompt" (concise English cinematic prompt aligned with style_bible, NO text/letters inside image)\n'
-        '- "voiceover_vi" (natural spoken Vietnamese script matching the channel tone; Scene 1 MUST follow the Hook Rule, last scene MUST end with CTA).'
+        '- "duration_sec" (number, estimated speaking seconds: Scene 1 hook 4-8s, other scenes 6-11s)\n'
+        '- "media_type" ("video" or "image"): use "video" ONLY for 1-2 high-impact hook/action scenes needing real dynamic motion (e.g. Scene 1), and "image" for simpler scenes (rendered with kinetic camera motion to save Google Flow credits)\n'
+        '- "camera_motion" (one of: "zoom_in", "punch_in", "zoom_out", "pan_left", "pan_right"): vary camera motion across adjacent scenes (use "zoom_in" or "punch_in" for emphasis beats)\n'
+        '- "visual_prompt" (concise English cinematic prompt aligned with style_bible, NO text/letters inside image/video)\n'
+        '- "voiceover_vi" (natural, punchy spoken Vietnamese script 14-26 words per scene matching the channel tone; Scene 1 MUST follow the Hook Rule in 3s, last scene MUST end with CTA).'
     )
 
     parts = [

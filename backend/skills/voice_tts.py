@@ -1,3 +1,4 @@
+import asyncio
 import json
 import os
 from typing import Any, Awaitable, Callable, Dict, List, Optional
@@ -29,7 +30,7 @@ async def generate_voiceovers_batch(
     rate: str = "+0%",
     on_status: Optional[Callable[[str], Awaitable[None]]] = None,
 ) -> Dict[str, Any]:
-    """Synthesize Vietnamese Edge-TTS MP3 per scene and sync real audio durations."""
+    """Synthesize Vietnamese Edge-TTS MP3 per scene with retry/backoff and Mutagen duration sync."""
     os.makedirs(output_dir, exist_ok=True)
     voice_name = (voice or "vi-VN-NamMinhNeural").strip()
     rate_str = (rate or "+0%").strip()
@@ -39,7 +40,7 @@ async def generate_voiceovers_batch(
     warnings: List[str] = []
     total_duration = 0.0
 
-    for scene in scenes:
+    for idx_s, scene in enumerate(scenes):
         scene_num = int(scene.get("scene_number", len(updated_scenes) + 1))
         text = str(scene.get("voiceover_vi", "")).strip()
         fallback_dur = max(1.5, float(scene.get("duration_sec", 5.0)))
@@ -53,20 +54,42 @@ async def generate_voiceovers_batch(
             total_duration += fallback_dur
             continue
 
+        if idx_s > 0:
+            await asyncio.sleep(0.75)
+
         if on_status:
             await on_status(f"[Voice AI] Đang thu âm cảnh #{scene_num} ({voice_name})...")
 
         real_dur = fallback_dur
         generated_ok = False
-        try:
-            comm = edge_tts.Communicate(text=text, voice=voice_name, rate=rate_str)
-            await comm.save(dest_path)
-            if os.path.isfile(dest_path) and os.path.getsize(dest_path) > 256:
-                real_dur = _measure_mp3_duration(dest_path, fallback_dur)
-                voice_files.append(filename)
-                generated_ok = True
-        except Exception as e:
-            warnings.append(f"Cảnh #{scene_num}: Edge-TTS lỗi ({e}), giữ thời lượng ước tính {fallback_dur}s.")
+        last_err: Optional[Exception] = None
+
+        for attempt in range(3):
+            try:
+                comm = edge_tts.Communicate(text=text, voice=voice_name, rate=rate_str)
+                await asyncio.wait_for(comm.save(dest_path), timeout=20.0)
+                if os.path.isfile(dest_path) and os.path.getsize(dest_path) > 256:
+                    real_dur = _measure_mp3_duration(dest_path, fallback_dur)
+                    voice_files.append(filename)
+                    generated_ok = True
+                    break
+            except Exception as e:
+                last_err = e
+                if os.path.isfile(dest_path) and os.path.getsize(dest_path) <= 256:
+                    try:
+                        os.remove(dest_path)
+                    except OSError:
+                        pass
+                if attempt < 2:
+                    await asyncio.sleep(1.5 * (attempt + 1))
+
+        if not generated_ok:
+            if os.path.isfile(dest_path) and os.path.getsize(dest_path) <= 256:
+                try:
+                    os.remove(dest_path)
+                except OSError:
+                    pass
+            warnings.append(f"Cảnh #{scene_num}: Edge-TTS lỗi ({last_err}), giữ thời lượng ước tính {fallback_dur}s.")
 
         updated_scene = dict(scene)
         updated_scene["duration_sec"] = real_dur

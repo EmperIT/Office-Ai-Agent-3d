@@ -25,6 +25,8 @@ class OfficeState(TypedDict):
     style_kit_id: str
     style_kit: Dict[str, Any]
     control_mode: str  # "strict" (approve strategy + storyboard) | "standard" (approve storyboard)
+    dispatch_mode: str  # "discuss" (Master CEO pauses at Gate 0 for discussion) | "direct_video"
+    target_floors: List[str]  # ["video_floor", "dev_floor"]
 
     # Dynamic department pipeline chosen by CEO router
     pipeline: List[str]

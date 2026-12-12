@@ -18,18 +18,20 @@ def evaluate_video_assets(mission_dir: str, scenes: List[Dict[str, Any]]) -> tup
     if not scenes:
         return 20, ["Không tìm thấy phân cảnh nào trong storyboard.json."]
 
-    missing_images = 0
+    missing_visuals = 0
     missing_voices = 0
     for idx, s in enumerate(scenes, start=1):
         s_num = int(s.get("scene_number", idx))
-        if not os.path.isfile(os.path.join(mission_dir, f"scene_{s_num}_clean.png")):
-            missing_images += 1
+        has_video_clip = os.path.isfile(os.path.join(mission_dir, f"scene_{s_num}.mp4"))
+        has_clean_img = os.path.isfile(os.path.join(mission_dir, f"scene_{s_num}_clean.png"))
+        if not (has_video_clip or has_clean_img):
+            missing_visuals += 1
         if not os.path.isfile(os.path.join(mission_dir, f"scene_{s_num}_voice.mp3")):
             missing_voices += 1
 
-    if missing_images > 0:
-        warnings.append(f"Thiếu {missing_images}/{len(scenes)} ảnh sạch (scene_*_clean.png).")
-        score -= min(30, missing_images * 8)
+    if missing_visuals > 0:
+        warnings.append(f"Thiếu {missing_visuals}/{len(scenes)} hình ảnh hoặc video cảnh (scene_*.mp4 / scene_*_clean.png).")
+        score -= min(30, missing_visuals * 8)
 
     if missing_voices > 0:
         warnings.append(f"Thiếu {missing_voices}/{len(scenes)} file giọng đọc (scene_*_voice.mp3).")
@@ -47,6 +49,19 @@ def evaluate_video_assets(mission_dir: str, scenes: List[Dict[str, Any]]) -> tup
     if not os.path.isfile(mp4_path) or os.path.getsize(mp4_path) < 1024:
         warnings.append("Chưa render được file final_video.mp4 hoàn chỉnh.")
         score -= 20
+
+    total_words = sum(len(str(s.get("voiceover_vi", "")).split()) for s in scenes if isinstance(s, dict))
+    total_dur = sum(max(0.5, float(s.get("duration_sec", 4.0) or 4.0)) for s in scenes if isinstance(s, dict))
+    if total_dur > 0:
+        wpm = (total_words / total_dur) * 60.0
+        if wpm > 220:
+            warnings.append(f"Nhịp đọc hơi gấp ({int(wpm)} từ/phút > 220), nên giảm bớt từ để khán giả dễ theo dõi.")
+            score -= 5
+
+    first_dur = float(scenes[0].get("duration_sec", 0) or 0) if isinstance(scenes[0], dict) else 0
+    if first_dur > 13.0:
+        warnings.append(f"Cảnh #1 (Hook) dài {first_dur:.1f}s (> 13s); nên giữ Hook gọn trong 4–9s để tăng tỷ lệ giữ chân.")
+        score -= 5
 
     return max(0, score), warnings
 
@@ -77,12 +92,14 @@ def run_qa_publisher_agent(
     )
 
     sys_instruct = (
-        "You are a Video QA Reviewer & Social Publishing Strategist. "
+        "You are a Video QA Reviewer & Social Publishing Strategist (inspired by multi-agent film review). "
+        "Evaluate the storyboard and assets across 4 axes: Adherence to brief, Hook & Pacing variety, "
+        "Visual/Audio quality (-14 LUFS & clean framing), and Watchability. "
         "Generate a concise Vietnamese Markdown publishing kit (<360 words) with:\n"
-        "1) **3 Tiêu đề Viral** (TikTok / YouTube Shorts / Reels)\n"
-        "2) **Caption & Mô tả chuẩn SEO** + **6-8 Hashtags**\n"
-        "3) **Text Thumbnail đề xuất** (3-5 từ nổi bật)\n"
-        "4) **Gợi ý tối ưu giữ chân người xem (Retention Tips)**."
+        "1) **Đánh giá nhanh 4 trục (Hook 3s / Nhịp cắt / Âm-Hình / Giữ chân)** (1-2 dòng + điểm yếu cụ thể nếu có)\n"
+        "2) **3 Tiêu đề Viral** (TikTok / YouTube Shorts / Reels)\n"
+        "3) **Caption & Mô tả chuẩn SEO** + **6-8 Hashtags**\n"
+        "4) **Text Thumbnail đề xuất** (3-5 từ nổi bật)."
     )
     prompt = (
         f"Directive: {user_prompt}\n"

@@ -179,6 +179,8 @@ export const WallMonitor: React.FC<Props> = ({
   const stVoice = getAgentNodeState(agents.voice_producer);
   const stArtist = getAgentNodeState(agents.visual_artist);
   const stEditor = getAgentNodeState(agents.video_editor);
+  const stCapcut = getAgentNodeState(agents.capcut_producer);
+  const stPublish = stCapcut === 'WORKING' ? 'WORKING' : stEditor === 'WORKING' ? 'WORKING' : stCapcut === 'DONE' ? 'DONE' : stEditor;
   const stQa = getAgentNodeState(agents.qa_publisher);
 
   const activeCount = Object.values(agents).filter((a) => a.status !== 'IDLE').length;
@@ -239,8 +241,8 @@ export const WallMonitor: React.FC<Props> = ({
       <Line points={[[-0.35, 0.56, zLine], [0.0, 0.56, zLine], [0.0, 0.14, zLine], [0.38, 0.14, zLine]]} color={stArtist === 'WORKING' ? '#f472b6' : '#475569'} lineWidth={2.5} />
 
       {/* Parallel Merge from 4A (2.35, 0.98) & 4B (2.35, 0.14) into Node 5 (3.08, 0.56) */}
-      <Line points={[[2.32, 0.98, zLine], [2.72, 0.98, zLine], [2.72, 0.56, zLine], [3.08, 0.56, zLine]]} color={stEditor === 'WORKING' ? '#34d399' : '#475569'} lineWidth={2.5} />
-      <Line points={[[2.32, 0.14, zLine], [2.72, 0.14, zLine], [2.72, 0.56, zLine], [3.08, 0.56, zLine]]} color={stEditor === 'WORKING' ? '#34d399' : '#475569'} lineWidth={2.5} />
+      <Line points={[[2.32, 0.98, zLine], [2.72, 0.98, zLine], [2.72, 0.56, zLine], [3.08, 0.56, zLine]]} color={stPublish === 'WORKING' ? '#34d399' : '#475569'} lineWidth={2.5} />
+      <Line points={[[2.32, 0.14, zLine], [2.72, 0.14, zLine], [2.72, 0.56, zLine], [3.08, 0.56, zLine]]} color={stPublish === 'WORKING' ? '#34d399' : '#475569'} lineWidth={2.5} />
 
       {/* 5 -> 6 */}
       <Line points={[[5.05, 0.56, zLine], [5.48, 0.56, zLine]]} color={stQa === 'WORKING' ? '#fbbf24' : '#475569'} lineWidth={2.5} />
@@ -250,7 +252,7 @@ export const WallMonitor: React.FC<Props> = ({
       {stMedia === 'WORKING' && <FlowParticles from={[-2.8, 0.56, zLine]} to={[-2.35, 0.56, zLine]} color="#c084fc" />}
       {stVoice === 'WORKING' && <FlowParticles from={[0.0, 0.98, zLine]} to={[0.38, 0.98, zLine]} color="#22d3ee" />}
       {stArtist === 'WORKING' && <FlowParticles from={[0.0, 0.14, zLine]} to={[0.38, 0.14, zLine]} color="#f472b6" />}
-      {stEditor === 'WORKING' && (
+      {stPublish === 'WORKING' && (
         <>
           <FlowParticles from={[2.32, 0.98, zLine]} to={[3.08, 0.56, zLine]} color="#34d399" />
           <FlowParticles from={[2.32, 0.14, zLine]} to={[3.08, 0.56, zLine]} color="#34d399" />
@@ -316,9 +318,9 @@ export const WallMonitor: React.FC<Props> = ({
       <FlowNodeCard
         x={4.06}
         y={0.56}
-        title="5. MP4 & CAPCUT"
-        subtitle={stEditor}
-        state={stEditor}
+        title="5. MP4 & CAPCUT PC"
+        subtitle={stCapcut === 'WORKING' ? 'CAPCUT SYNC' : stPublish}
+        state={stPublish}
         accent="#10b981"
       />
 

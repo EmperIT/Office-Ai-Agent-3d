@@ -15,9 +15,10 @@ from core.gemini_client import (
     save_artifact_file,
     save_binary_artifact_file,
 )
-from departments.ceo_office.agent import run_ceo_agent
+from departments.ceo_office.agent import run_ceo_agent, run_ceo_discuss_agent
 from departments.dev_studio.agent import run_dev_agent
 from departments.media_studio.artist_agent import IMAGE_FALLBACK_MODELS, run_image_artist_agent
+from departments.media_studio.capcut_agent import run_capcut_instruction_agent
 from departments.media_studio.director_agent import run_media_agent
 from departments.media_studio.qa_agent import run_qa_publisher_agent
 from departments.rnd_lab.agent import run_rnd_agent
@@ -76,6 +77,7 @@ __all__ = [
     "get_mission_artifacts_dir",
     "normalize_thinking_level",
     "run_ceo_agent",
+    "run_ceo_discuss_agent",
     "run_dev_agent",
     "run_image_artist_agent",
     "run_media_agent",

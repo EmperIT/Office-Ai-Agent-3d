@@ -29,7 +29,7 @@ interface Props {
 const PRIORITY_GEN4_MODELS = ['gemini-4-hydrogen', 'gemini-4-neon', 'gemini-4-carbon'];
 const IMAGE_MODELS = ['gemini-2.5-flash-image', 'imagen-3.0-generate-002'];
 const LOCAL_TOOL_AGENTS = new Set(['voice_producer', 'video_editor']);
-const PATCHABLE_AGENTS = new Set(['ceo', 'trend_hunter', 'media_director', 'visual_artist', 'qa_publisher']);
+const PATCHABLE_AGENTS = new Set(['ceo', 'trend_hunter', 'media_director', 'visual_artist', 'capcut_producer', 'qa_publisher']);
 
 export const XRayPanel: React.FC<Props> = ({
   agentId,
@@ -289,9 +289,11 @@ export const XRayPanel: React.FC<Props> = ({
                 value={patchText}
                 onChange={(e) => setPatchText(e.target.value)}
                 placeholder={
-                  missionId
-                    ? 'VD: Sửa hook cảnh 1 gắt hơn, hoặc vẽ lại tone sáng hơn...'
-                    : 'Chạy 1 video trước để sửa cục bộ'
+                  !missionId
+                    ? 'Chạy 1 video trước để sửa cục bộ'
+                    : agentId === 'capcut_producer'
+                      ? 'VD: Cảnh 1 zoom 1.35x, chữ vàng viền đen, nhạc nền 12%...'
+                      : 'VD: Sửa hook cảnh 1 gắt hơn, hoặc vẽ lại tone sáng hơn...'
                 }
                 disabled={!missionId}
                 style={{

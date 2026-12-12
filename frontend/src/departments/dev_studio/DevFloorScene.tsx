@@ -2,13 +2,15 @@ import React, { useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls, RoundedBox, Text } from '@react-three/drei';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
-import { type AgentState } from '../../types/office';
+import { type AgentState, type DevTask } from '../../types/office';
 import { DepartmentRoom } from '../../components/scene3d/DepartmentRoom';
 import { AgentAvatar } from '../../components/scene3d/AgentAvatar';
 import { DEV_AGENT_META, DEV_ZONE_COORDS } from './DevFloorConfig';
 
 interface Props {
   agents: Record<string, AgentState>;
+  devTasks: DevTask[];
+  onUpdateDevTaskStatus: (taskId: string, status: string) => void;
   selectedAgent: string | null;
   onSelectAgent: (id: string | null) => void;
   isLiteMode: boolean;
@@ -40,7 +42,7 @@ const ServerRack: React.FC<{ position: [number, number, number] }> = ({ position
   </group>
 );
 
-const DevWallMonitor: React.FC = () => {
+const DevWallMonitor: React.FC<{ queuedCount: number }> = ({ queuedCount }) => {
   const nodes = [
     { x: -5.4, title: '1. TECH SPEC', sub: 'Tech Lead', color: '#10b981' },
     { x: -2.7, title: '2. MULTI-FILE CODE', sub: 'Fullstack Dev', color: '#3b82f6' },
@@ -66,8 +68,8 @@ const DevWallMonitor: React.FC = () => {
       <Text position={[-7.1, 1.38, 0.15]} anchorX="left" fontSize={0.21} color="#34d399">
         TANG 2: DEV & TOOL FORGE // KHUNG PHAM VI KY THUAT
       </Text>
-      <Text position={[7.1, 1.38, 0.15]} anchorX="right" fontSize={0.15} color="#a7f3d0">
-        SANDBOX READY • CUSTOMIZABLE WORKSPACE
+      <Text position={[7.1, 1.38, 0.15]} anchorX="right" fontSize={0.15} color="#fde047">
+        {`NHIEM VU CHO: ${queuedCount}  |  SANDBOX READY`}
       </Text>
 
       {nodes.map((n, idx) => (
@@ -103,7 +105,7 @@ const DevWallMonitor: React.FC = () => {
         PHAM VI TEAM KY THUAT: frontend/src/departments/dev_studio/ & backend/departments/dev_studio/
       </Text>
       <Text position={[-6.9, -1.18, 0.15]} anchorX="left" fontSize={0.125} color="#cbd5e1" maxWidth={13.8}>
-        {'> Nguoi phu trach Tang 2 co the tu do thay doi phong ban, them Agent, viet tool & gan Skill xuong Tang 1.'}
+        {'> Cac nhiem vu duoc Tong Dieu Phoi chot giao cho Tang 2 se tu dong hien trong Hop thu Nhiem vu.'}
       </Text>
     </group>
   );
@@ -111,6 +113,8 @@ const DevWallMonitor: React.FC = () => {
 
 export const DevFloorScene: React.FC<Props> = ({
   agents,
+  devTasks,
+  onUpdateDevTaskStatus,
   selectedAgent,
   onSelectAgent,
   isLiteMode,
@@ -119,6 +123,9 @@ export const DevFloorScene: React.FC<Props> = ({
 }) => {
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
   const [showScopeGuide, setShowScopeGuide] = useState(false);
+  const [showInbox, setShowInbox] = useState(false);
+
+  const queuedCount = devTasks.filter((t) => t.status !== 'DONE').length;
 
   const resetCamera = () => {
     if (controlsRef.current) {
@@ -142,7 +149,6 @@ export const DevFloorScene: React.FC<Props> = ({
         <hemisphereLight args={['#ffffff', '#cbd5e1', 0.65]} />
         <directionalLight position={[9, 16, 11]} intensity={1.25} castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024} />
 
-        {/* Architectural Slab + Cool Slate Engineering Floor */}
         <mesh position={[0, -0.18, 0]} receiveShadow>
           <boxGeometry args={[17.6, 0.36, 10.8]} />
           <meshStandardMaterial color="#94a3b8" roughness={0.6} />
@@ -153,7 +159,6 @@ export const DevFloorScene: React.FC<Props> = ({
         </mesh>
         <gridHelper args={[17.2, 18, '#94a3b8', '#cbd5e1']} position={[0, 0.008, 0]} />
 
-        {/* Architectural Walls */}
         <mesh position={[0, 2.35, -5.12]} receiveShadow>
           <boxGeometry args={[17.4, 4.7, 0.24]} />
           <meshStandardMaterial color="#f8fafc" roughness={0.5} />
@@ -163,9 +168,8 @@ export const DevFloorScene: React.FC<Props> = ({
           <meshStandardMaterial color="#f1f5f9" roughness={0.5} />
         </mesh>
 
-        <DevWallMonitor />
+        <DevWallMonitor queuedCount={queuedCount} />
 
-        {/* Floor 2 Engineering Rooms */}
         <DepartmentRoom
           position={[-4.8, 0, -2.3]}
           size={[5.2, 3.8]}
@@ -202,7 +206,7 @@ export const DevFloorScene: React.FC<Props> = ({
           floorColor="#e2e8f0"
           accentColor="#0d9488"
           title="Trung tâm Dev Core"
-          metricText="Tech Lead"
+          metricText={`${queuedCount} việc chờ`}
           desks={[[1.15, -0.65]]}
           variant="hologram"
         />
@@ -217,7 +221,6 @@ export const DevFloorScene: React.FC<Props> = ({
           desks={[[-0.8, -0.2]]}
         />
 
-        {/* Server Racks inside Release/Infra Zone */}
         <ServerRack position={[5.9, 0, 1.5]} />
         <ServerRack position={[5.9, 0, 2.3]} />
 
@@ -243,15 +246,17 @@ export const DevFloorScene: React.FC<Props> = ({
         />
       </Canvas>
 
-      {/* Top-Left Scope Guide Button */}
-      <div style={{ position: 'absolute', top: 14, left: 16, display: 'flex', gap: '8px', zIndex: 18 }}>
+      {/* Top-Left Buttons: Dev Task Inbox + Scope Guide + Floor 1 */}
+      <div style={{ position: 'absolute', top: 14, left: 16, display: 'flex', gap: '8px', zIndex: 18, flexWrap: 'wrap' }}>
         <button
-          onClick={() => setShowScopeGuide((v) => !v)}
+          onClick={() => {
+            setShowInbox((v) => !v);
+            setShowScopeGuide(false);
+          }}
           style={{
-            background: showScopeGuide ? '#059669' : 'rgba(255, 255, 255, 0.94)',
-            backdropFilter: 'blur(8px)',
-            border: '1px solid #a7f3d0',
-            color: showScopeGuide ? '#ffffff' : '#047857',
+            background: showInbox ? '#0284c7' : 'rgba(255, 255, 255, 0.95)',
+            border: '1px solid #7dd3fc',
+            color: showInbox ? '#ffffff' : '#0369a1',
             borderRadius: '999px',
             padding: '6px 14px',
             fontSize: '11.5px',
@@ -260,13 +265,32 @@ export const DevFloorScene: React.FC<Props> = ({
             boxShadow: '0 4px 12px rgba(15, 23, 42, 0.1)',
           }}
         >
-          📋 Phạm vi Tầng 2 (Dành cho Team Kỹ thuật)
+          📥 Nhiệm vụ từ Điều phối ({devTasks.length})
         </button>
+
+        <button
+          onClick={() => {
+            setShowScopeGuide((v) => !v);
+            setShowInbox(false);
+          }}
+          style={{
+            background: showScopeGuide ? '#059669' : 'rgba(255, 255, 255, 0.94)',
+            border: '1px solid #a7f3d0',
+            color: showScopeGuide ? '#ffffff' : '#047857',
+            borderRadius: '999px',
+            padding: '6px 12px',
+            fontSize: '11.5px',
+            fontWeight: 700,
+            cursor: 'pointer',
+          }}
+        >
+          📋 Phạm vi Tầng 2
+        </button>
+
         <button
           onClick={onSwitchToVideoFloor}
           style={{
             background: 'rgba(255, 255, 255, 0.94)',
-            backdropFilter: 'blur(8px)',
             border: '1px solid #bfdbfe',
             color: '#1d4ed8',
             borderRadius: '999px',
@@ -274,10 +298,9 @@ export const DevFloorScene: React.FC<Props> = ({
             fontSize: '11.5px',
             fontWeight: 700,
             cursor: 'pointer',
-            boxShadow: '0 4px 12px rgba(15, 23, 42, 0.08)',
           }}
         >
-          ⬇ Xuống Tầng 1: Xưởng Video
+          ⬇ Tầng 1: Xưởng Video
         </button>
       </div>
 
@@ -314,6 +337,86 @@ export const DevFloorScene: React.FC<Props> = ({
           {isLiteMode ? '🖥️ Chế độ 3D' : '⚡ Chế độ 2D Lite'}
         </button>
       </div>
+
+      {/* Floor 2 Dispatched Tasks Inbox */}
+      {showInbox && (
+        <div
+          style={{
+            position: 'absolute',
+            top: 56,
+            left: 16,
+            width: 'min(640px, 92vw)',
+            maxHeight: '62vh',
+            overflowY: 'auto',
+            background: 'rgba(255, 255, 255, 0.98)',
+            border: '1.5px solid #0284c7',
+            borderRadius: '16px',
+            padding: '16px',
+            zIndex: 25,
+            boxShadow: '0 18px 44px rgba(15, 23, 42, 0.18)',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '10px',
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <strong style={{ fontSize: '14px', color: '#0369a1' }}>
+              📥 Đầu vào từ Tổng Điều Phối gửi lên Tầng 2 ({devTasks.length})
+            </strong>
+            <button
+              onClick={() => setShowInbox(false)}
+              style={{ background: '#f1f5f9', border: '1px solid #cbd5e1', borderRadius: '6px', padding: '3px 8px', cursor: 'pointer', fontSize: '12px' }}
+            >
+              ✕
+            </button>
+          </div>
+          {devTasks.length === 0 ? (
+            <div style={{ fontSize: '12.5px', color: '#64748b', lineHeight: 1.5 }}>
+              Chưa có nhiệm vụ nào được Tổng Điều Phối gửi lên Tầng 2. Khi bạn chốt giao việc có chọn <strong>💻 Tầng 2: Phòng Dev</strong>, nhiệm vụ sẽ tự động xuất hiện ở đây.
+            </div>
+          ) : (
+            devTasks.map((t) => (
+              <div
+                key={t.task_id}
+                style={{
+                  background: '#f8fafc',
+                  border: '1px solid #e2e8f0',
+                  borderRadius: '10px',
+                  padding: '12px',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '6px',
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                  <span style={{ fontSize: '12.5px', fontWeight: 800, color: '#0f172a' }}>{t.title}</span>
+                  <select
+                    value={t.status}
+                    onChange={(e) => onUpdateDevTaskStatus(t.task_id, e.target.value)}
+                    style={{
+                      background: t.status === 'DONE' ? '#ecfdf5' : t.status === 'IN_PROGRESS' ? '#eff6ff' : '#fffbeb',
+                      color: t.status === 'DONE' ? '#047857' : t.status === 'IN_PROGRESS' ? '#1d4ed8' : '#b45309',
+                      border: '1px solid #cbd5e1',
+                      borderRadius: '6px',
+                      padding: '3px 7px',
+                      fontSize: '11px',
+                      fontWeight: 700,
+                    }}
+                  >
+                    <option value="QUEUED">CHỜ XỬ LÝ</option>
+                    <option value="IN_PROGRESS">ĐANG LÀM</option>
+                    <option value="DONE">HOÀN TẤT</option>
+                  </select>
+                </div>
+                <div style={{ fontSize: '12px', color: '#334155', lineHeight: 1.5 }}>{t.dev_brief}</div>
+                <div style={{ fontSize: '10.5px', color: '#64748b' }}>
+                  Mission ID: {t.mission_id} • {new Date(t.created_at).toLocaleString('vi-VN')}
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      )}
 
       {/* Scope Handoff Modal */}
       {showScopeGuide && (
@@ -359,7 +462,6 @@ export const DevFloorScene: React.FC<Props> = ({
         </div>
       )}
 
-      {/* Bottom-Left Status Pill */}
       <div
         style={{
           position: 'absolute',
@@ -381,7 +483,7 @@ export const DevFloorScene: React.FC<Props> = ({
         }}
       >
         <span style={{ width: '8px', height: '8px', borderRadius: '999px', background: '#10b981' }} />
-        <span>Tầng 2 (Dev Studio) — Khung sẵn sàng cho Team Kỹ thuật tùy biến</span>
+        <span>Tầng 2 (Dev Studio) • {queuedCount} nhiệm vụ đang chờ trong hàng đợi</span>
       </div>
     </div>
   );

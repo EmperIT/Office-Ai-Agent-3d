@@ -13,10 +13,14 @@ interface Props {
   isGeneratingImages: boolean;
   isGeneratingVoice: boolean;
   isRenderingVideo: boolean;
+  isSyncingCapCut: boolean;
   imagesRefreshTick: number;
   onGenerateImages: (missionId: string) => void;
   onGenerateVoice: (missionId: string, ttsVoice?: string) => void;
   onRenderVideo: (missionId: string) => void;
+  onSyncToCapCut: (missionId: string) => void;
+  onUpdateCapCut: (missionId: string, instruction: string) => void;
+  onApproveCapCutFinal: (missionId: string) => void;
   onPatchArtifact: (
     missionId: string,
     agentId: string,
@@ -40,7 +44,8 @@ const STEP_LABELS: Record<string, string> = {
   media_storyboard: '🎬 Kịch bản & Style',
   voice_production: '🎙️ Thu âm Edge-TTS',
   visual_production: '🎨 Họa sĩ AI',
-  video_assembly: '🎞️ CapCut & FFmpeg MP4',
+  video_assembly: '🎞️ FFmpeg MP4 & SRT',
+  capcut_sync: '🎛️ Đồng bộ CapCut PC',
   qa_publish: '✅ QA & SEO Đăng bài',
 };
 
@@ -205,10 +210,14 @@ export const ArtifactsDrawer: React.FC<Props> = ({
   isGeneratingImages,
   isGeneratingVoice,
   isRenderingVideo,
+  isSyncingCapCut,
   imagesRefreshTick,
   onGenerateImages,
   onGenerateVoice,
   onRenderVideo,
+  onSyncToCapCut,
+  onUpdateCapCut,
+  onApproveCapCutFinal,
   onPatchArtifact,
 }) => {
   const [missions, setMissions] = useState<MissionSummary[]>([]);
@@ -696,17 +705,23 @@ export const ArtifactsDrawer: React.FC<Props> = ({
                   missionFiles={effectiveFiles}
                   subtitlesSrt={subtitlesSrt}
                   manifestJson={manifestJson}
+                  capcutStatusJson={artifacts['capcut_pc_status.json'] || ''}
+                  capcutSpecJson={artifacts['capcut_edit_spec.json'] || ''}
                   voices={voices}
                   hasCleanImages={hasCleanImages}
                   isGeneratingImages={isGeneratingImages}
                   isGeneratingVoice={isGeneratingVoice}
                   isRenderingVideo={isRenderingVideo}
+                  isSyncingCapCut={isSyncingCapCut}
                   imagesRefreshTick={imagesRefreshTick}
                   patchingScene={patchingScene}
                   copiedKey={copiedKey}
                   onGenerateImages={onGenerateImages}
                   onGenerateVoice={onGenerateVoice}
                   onRenderVideo={onRenderVideo}
+                  onSyncToCapCut={onSyncToCapCut}
+                  onUpdateCapCut={onUpdateCapCut}
+                  onApproveCapCutFinal={onApproveCapCutFinal}
                   onPatchScene={(sceneNumber) => {
                     setPatchingState({ scene: sceneNumber, tick: imagesRefreshTick });
                     onPatchArtifact(

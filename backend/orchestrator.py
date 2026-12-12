@@ -13,6 +13,8 @@ from agents import (
     ARTIFACTS_DIR,
     get_mission_artifacts_dir,
     run_ceo_agent,
+    run_ceo_discuss_agent,
+    run_capcut_instruction_agent,
     run_image_artist_agent,
     run_media_agent,
     run_patch_agent,
@@ -25,9 +27,11 @@ from core.office_db import (
     get_mission_db,
     get_style_kit,
     init_db,
+    list_dev_tasks_db,
     list_missions_db,
     record_ledger_mission_complete_db,
     record_ledger_usage_db,
+    upsert_dev_task_db,
     upsert_mission_db,
 )
 from state import OfficeState
@@ -60,6 +64,7 @@ STEP_TO_ZONE = {
     "voice_production": "VOICE_LAB",
     "visual_production": "CREATIVE_STUDIO",
     "video_assembly": "PUBLISH_CENTER",
+    "capcut_sync": "PUBLISH_CENTER",
     "qa_publish": "QA_STATION",
 }
 
@@ -177,6 +182,8 @@ def build_ui_payload(state: OfficeState) -> Dict[str, Any]:
         "mission_id": state.get("mission_id", ""),
         "style_kit_id": state.get("style_kit_id", "tech_review_fast"),
         "control_mode": state.get("control_mode", "strict"),
+        "dispatch_mode": state.get("dispatch_mode", "discuss"),
+        "target_floors": list(state.get("target_floors", ["video_floor"])),
         "ui_agents": copy.deepcopy(state["ui_agents"]),
         "artifacts": dict(state["artifacts"]),
         "pipeline": list(state.get("pipeline", [])),
@@ -187,6 +194,7 @@ def build_ui_payload(state: OfficeState) -> Dict[str, Any]:
         "pending_approval": state.get("pending_approval"),
         "is_mission_complete": bool(state.get("is_mission_complete", False)),
         "ledger": get_ledger_summary(),
+        "dev_tasks": list_dev_tasks_db(),
     }
 
 
@@ -236,7 +244,20 @@ def parse_json_safe(raw: str) -> Dict[str, Any]:
         return {}
 
 
-def resolve_pipeline(plan_dict: Dict[str, Any]) -> List[str]:
+def resolve_target_floors(plan_dict: Dict[str, Any], dispatch_mode: str = "discuss") -> List[str]:
+    if dispatch_mode == "direct_video":
+        return ["video_floor"]
+    raw_floors = plan_dict.get("target_floors")
+    if isinstance(raw_floors, list):
+        valid = [f for f in ("video_floor", "dev_floor") if f in raw_floors]
+        if valid:
+            return valid
+    return ["video_floor"]
+
+
+def resolve_pipeline(plan_dict: Dict[str, Any], target_floors: List[str]) -> List[str]:
+    if "video_floor" not in target_floors:
+        return []
     raw_pipeline = plan_dict.get("pipeline")
     steps: List[str] = []
     if isinstance(raw_pipeline, list) and "rnd_research" in raw_pipeline:
@@ -298,18 +319,19 @@ async def ceo_dispatch_node(state: OfficeState) -> OfficeState:
     state["style_kit"] = style_kit
     state["style_kit_id"] = style_kit.get("id", "tech_review_fast")
     state["control_mode"] = state.get("control_mode") or "strict"
+    state["dispatch_mode"] = state.get("dispatch_mode") or "discuss"
     state["is_mission_complete"] = False
     state["warnings"] = []
     state["qa_score"] = 0
 
     agent["status"] = "WORKING"
     agent["target_zone"] = None
-    agent["current_task"] = f"Điều phối dây chuyền ({style_kit.get('name', 'Style')})"
+    agent["current_task"] = "Lập Kế hoạch Điều phối trình Chủ tịch duyệt..."
     emit_ui_state(state)
     emit_screen_update(
         "ceo",
         "TERMINAL",
-        f"$ ai-core --dispatch --mode {state['control_mode']}\n> Prompt: {state['user_prompt']}\n> Style Kit: {style_kit.get('name')}\n[Status] Routing Video Studio pipeline...",
+        f"$ master-dispatch --mode {state['dispatch_mode']}\n> Prompt: {state['user_prompt']}\n> Style Kit: {style_kit.get('name')}\n[Status] Preparing floor coordination plan...",
     )
 
     plan_json, in_tok, out_tok = await asyncio.to_thread(
@@ -320,23 +342,69 @@ async def ceo_dispatch_node(state: OfficeState) -> OfficeState:
         state.get("mission_id"),
         style_kit,
     )
-    emit_screen_update("ceo", "TERMINAL", f"$ ai-core --output project_plan.json\n{plan_json[:900]}")
+    emit_screen_update("ceo", "TERMINAL", f"$ master-dispatch --plan\n{plan_json[:900]}")
 
     plan_dict = parse_json_safe(plan_json)
-    pipeline = resolve_pipeline(plan_dict)
+    target_floors = resolve_target_floors(plan_dict, state["dispatch_mode"])
+    pipeline = resolve_pipeline(plan_dict, target_floors)
 
+    state["target_floors"] = target_floors
     state["pipeline"] = pipeline
     state["artifacts"]["project_plan.json"] = plan_json
     state = track_usage(state, "ceo", in_tok, out_tok)
     agent["active_artifacts"] = ["project_plan.json"]
     upsert_mission_record(state, "RUNNING")
 
-    next_step = get_next_step(pipeline, "ceo_dispatch")
-    await perform_handoff(state, "ceo", next_step, f"Đã điều phối {len(pipeline)} công đoạn")
+    if state["dispatch_mode"] == "direct_video":
+        next_step = get_next_step(pipeline, "ceo_dispatch")
+        await perform_handoff(state, "ceo", next_step, "Đã đưa thẳng xuống Tầng 1 Video")
+    else:
+        agent["status"] = "WAITING_APPROVAL"
+        agent["current_task"] = "Đang trình Kế hoạch điều phối chờ bạn chốt"
+    return state
+
+
+async def dispatch_gate_node(state: OfficeState) -> OfficeState:
+    """Gate 0: Pause after Master CEO proposes coordination plan so Founder can discuss & confirm floors."""
+    agent = state["ui_agents"]["ceo"]
+    agent["status"] = "WAITING_APPROVAL"
+    agent["target_zone"] = None
+    agent["current_task"] = "Chờ Chủ tịch bàn luận & chốt Điều phối"
+
+    style_kit = state.get("style_kit") or get_style_kit(state.get("style_kit_id"))
+    state["pending_approval"] = {
+        "gate_type": "DISPATCH",
+        "department": "AI_CORE",
+        "artifact": "project_plan.json",
+        "style_kit": style_kit,
+        "message": (
+            "Tổng Điều Phối đề xuất kế hoạch phân bổ xuống các Tầng như bên dưới. "
+            "Bạn có thể nhắn góp ý để Điều phối sửa lại kế hoạch, hoặc bấm Chốt để giao xuống Tầng:"
+        ),
+        "action_label": "✓ Chốt Kế hoạch & Điều phối xuống Tầng",
+    }
+    upsert_mission_record(state, "WAITING_APPROVAL")
+    return state
+
+
+async def dev_handoff_node(state: OfficeState) -> OfficeState:
+    """Complete a Dev-only dispatch after queuing the task ticket onto Floor 2."""
+    agent = state["ui_agents"]["ceo"]
+    agent["status"] = "IDLE"
+    agent["target_zone"] = None
+    agent["current_task"] = "Đã chuyển nhiệm vụ sang Tầng 2 (Dev Studio)"
+    state["is_mission_complete"] = True
+    record_ledger_mission_complete()
+    upsert_mission_record(state, "COMPLETED")
     return state
 
 
 async def rnd_research_node(state: OfficeState) -> OfficeState:
+    if "ceo" in state["ui_agents"]:
+        state["ui_agents"]["ceo"]["status"] = "IDLE"
+        if state["ui_agents"]["ceo"]["current_task"].startswith("Chờ"):
+            state["ui_agents"]["ceo"]["current_task"] = "Đã chốt & giao việc xuống Tầng 1"
+
     agent = state["ui_agents"]["trend_hunter"]
     agent["status"] = "WORKING"
     agent["target_zone"] = None
@@ -374,7 +442,6 @@ async def rnd_research_node(state: OfficeState) -> OfficeState:
 
 
 async def strategy_gate_node(state: OfficeState) -> OfficeState:
-    """Gate #1 (Strict Mode): Pause for human review of Plan & Market Brief before scriptwriting."""
     agent = state["ui_agents"]["trend_hunter"]
     agent["status"] = "WAITING_APPROVAL"
     agent["target_zone"] = None
@@ -387,7 +454,7 @@ async def strategy_gate_node(state: OfficeState) -> OfficeState:
         "artifact": "market_brief.md",
         "style_kit": style_kit,
         "message": (
-            "Cổng #1 (Chế độ Kiểm soát chặt): Kiểm tra Chiến lược R&D & Hook 3s đầu trước khi Đạo diễn viết kịch bản:"
+            "Cổng #1 (Tầng 1 - Chiến lược): Kiểm tra & chỉnh sửa báo cáo Hook trước khi Đạo diễn viết kịch bản:"
         ),
         "action_label": "✓ Duyệt Chiến lược & Chuyển Đạo diễn viết kịch bản",
     }
@@ -396,7 +463,8 @@ async def strategy_gate_node(state: OfficeState) -> OfficeState:
 
 
 async def media_storyboard_node(state: OfficeState) -> OfficeState:
-    # Ensure trend_hunter returns to IDLE if coming from strategy_gate
+    if "ceo" in state["ui_agents"]:
+        state["ui_agents"]["ceo"]["status"] = "IDLE"
     if "trend_hunter" in state["ui_agents"]:
         state["ui_agents"]["trend_hunter"]["status"] = "IDLE"
         if state["ui_agents"]["trend_hunter"]["current_task"].startswith("Chờ"):
@@ -443,7 +511,7 @@ async def media_storyboard_node(state: OfficeState) -> OfficeState:
         "artifact": "storyboard.json",
         "style_kit": style_kit,
         "message": (
-            f"Cổng Duyệt Kịch Bản ({style_kit.get('name', '')}) trước khi Voice Lab & Họa sĩ AI chạy song song:"
+            f"Cổng Duyệt Kịch Bản Tầng 1 ({style_kit.get('name', '')}) trước khi Voice Lab & Họa sĩ AI chạy song song:"
         ),
         "action_label": "✓ Duyệt Kịch bản & Chạy song song Voice + Họa sĩ AI",
     }
@@ -452,9 +520,9 @@ async def media_storyboard_node(state: OfficeState) -> OfficeState:
 
 
 async def parallel_production_node(state: OfficeState) -> OfficeState:
-    """Run Voice TTS synthesis and Visual Artist image generation concurrently."""
     from skills.browser_image_gen import generate_scenes_with_browser
     from skills.capcut_exporter import parse_storyboard_scenes
+    from skills.google_flow import generate_scenes_with_google_flow
     from skills.voice_tts import generate_voiceovers_batch
     from skills.watermark_remover import remove_watermarks_batch
 
@@ -483,6 +551,7 @@ async def parallel_production_node(state: OfficeState) -> OfficeState:
 
     base_scenes = parse_storyboard_scenes(approved_storyboard)
     visual_scenes = _enrich_scenes_with_style(base_scenes, approved_storyboard, style_kit)
+    aspect_ratio = str(style_kit.get("aspect_ratio", "9:16"))
     tts_voice = str(style_kit.get("tts_voice", "vi-VN-NamMinhNeural"))
     tts_rate = str(style_kit.get("tts_rate", "+0%"))
 
@@ -530,18 +599,28 @@ async def parallel_production_node(state: OfficeState) -> OfficeState:
                 artist["current_task"] = f"[Song song] {msg}"
                 emit_ui_state(state)
 
-        await generate_scenes_with_browser(
+        flow_res = await generate_scenes_with_google_flow(
             visual_scenes,
             mission_dir,
+            aspect_ratio=aspect_ratio,
             on_screenshot=_on_shot,
             on_status=_on_visual_status,
         )
+        flow_videos = flow_res.get("videos", [])
+        remaining_scenes = flow_res.get("remaining_scenes", [])
+        if remaining_scenes:
+            await generate_scenes_with_browser(
+                remaining_scenes,
+                mission_dir,
+                on_screenshot=_on_shot,
+                on_status=_on_visual_status,
+            )
 
-        # Tier 3 fallback via Gemini Image API for any missing scene
         for s in visual_scenes:
             s_num = s["scene_number"]
+            flow_video_path = os.path.join(mission_dir, f"scene_{s_num}.mp4")
             raw_path = os.path.join(mission_dir, f"scene_{s_num}_raw.png")
-            if not os.path.isfile(raw_path):
+            if not os.path.isfile(flow_video_path) and not os.path.isfile(raw_path):
                 async with state_lock:
                     artist["current_task"] = f"[Song song] Fallback API vẽ cảnh #{s_num}..."
                     emit_ui_state(state)
@@ -561,15 +640,15 @@ async def parallel_production_node(state: OfficeState) -> OfficeState:
             emit_ui_state(state)
 
         clean_images = await asyncio.to_thread(remove_watermarks_batch, mission_dir, mission_dir)
+        visual_artifacts = [*flow_videos, *clean_images]
         async with state_lock:
-            artist["active_artifacts"] = clean_images
-            artist["current_task"] = f"Xong {len(clean_images)} ảnh sạch"
+            artist["active_artifacts"] = visual_artifacts
+            artist["current_task"] = f"Xong {len(flow_videos)} Flow Video + {len(clean_images)} ảnh sạch"
             emit_ui_state(state)
-        return clean_images
+        return visual_artifacts
 
     voice_res, clean_images = await asyncio.gather(_run_voice_branch(), _run_visual_branch())
 
-    # Both parallel agents hand off to Publish Center simultaneously
     voice_agent["status"] = "MOVING"
     voice_agent["target_zone"] = "PUBLISH_CENTER"
     voice_agent["current_task"] = "Bàn giao Voice sang Trung tâm dựng"
@@ -585,7 +664,7 @@ async def parallel_production_node(state: OfficeState) -> OfficeState:
 
     artist["status"] = "IDLE"
     artist["target_zone"] = None
-    artist["current_task"] = f"Hoàn tất {len(clean_images)} ảnh sạch"
+    artist["current_task"] = f"Hoàn tất {len(clean_images)} media cảnh"
 
     upsert_mission_record(state, "RUNNING")
     return state
@@ -646,13 +725,69 @@ async def video_assembly_node(state: OfficeState) -> OfficeState:
     if render_res.get("ok"):
         active_list.insert(0, "final_video.mp4")
     editor["active_artifacts"] = active_list
+    editor["status"] = "IDLE"
+    editor["target_zone"] = None
+    editor["current_task"] = "Đã xuất MP4 & phụ đề SRT"
 
-    await perform_handoff(
-        state,
-        "video_editor",
-        "qa_publish",
-        "Đã xuất MP4 & CapCut Draft" if render_res.get("ok") else "Đã xuất gói CapCut Draft",
+    upsert_mission_record(state, "RUNNING")
+    return state
+
+
+async def capcut_sync_node(state: OfficeState) -> OfficeState:
+    from skills.capcut_pc_sync import load_capcut_spec, save_capcut_spec, sync_mission_to_capcut_pc
+
+    producer = state["ui_agents"].get("capcut_producer")
+    if not producer:
+        return state
+
+    producer["status"] = "WORKING"
+    producer["target_zone"] = None
+    producer["current_task"] = "Đang tạo dự án thật trong thư mục CapCut PC..."
+    emit_ui_state(state)
+
+    mission_id = state.get("mission_id") or ""
+    mission_dir = get_mission_artifacts_dir(mission_id)
+    style_kit = state.get("style_kit") or get_style_kit(state.get("style_kit_id"))
+    aspect_ratio = str(style_kit.get("aspect_ratio", "9:16"))
+    storyboard_raw = state["artifacts"].get("storyboard.json", "")
+
+    spec = load_capcut_spec(mission_dir)
+    spec_json = save_capcut_spec(mission_dir, spec)
+    sync_res = await asyncio.to_thread(
+        sync_mission_to_capcut_pc,
+        mission_id,
+        mission_dir,
+        storyboard_raw,
+        aspect_ratio,
+        spec,
     )
+    status_json = json.dumps(sync_res, ensure_ascii=False, indent=2)
+    save_artifact_file("capcut_pc_status.json", status_json, mission_id=mission_id)
+    state["artifacts"]["capcut_edit_spec.json"] = spec_json
+    state["artifacts"]["capcut_pc_status.json"] = status_json
+
+    if sync_res.get("ok"):
+        emit_screen_update(
+            "capcut_producer",
+            "TERMINAL",
+            f"$ capcut-pc --project {sync_res.get('project_name')}\n"
+            f"> Path: {sync_res.get('project_dir')}\n"
+            f"> Clips: {sync_res.get('video_clips_count')} | Keyframes: {sync_res.get('keyframes_count')} | Captions: {sync_res.get('caption_beats_count')}\n"
+            f"> BGM: {sync_res.get('bgm_file') or 'Không'} (vol {sync_res.get('bgm_volume')})",
+        )
+        producer["active_artifacts"] = ["capcut_pc_status.json", "capcut_edit_spec.json"]
+        await perform_handoff(
+            state,
+            "capcut_producer",
+            "qa_publish",
+            f"Đã đồng bộ CapCut PC: {sync_res.get('project_name')}",
+        )
+    else:
+        err = sync_res.get("error", "Không thể ghi thư mục CapCut Draft.")
+        state["warnings"] = list(state.get("warnings", []) or []) + [err]
+        emit_screen_update("capcut_producer", "TERMINAL", f"$ capcut-pc --warning\n> {err}")
+        await perform_handoff(state, "capcut_producer", "qa_publish", "Bỏ qua đồng bộ CapCut PC")
+
     upsert_mission_record(state, "RUNNING")
     return state
 
@@ -700,6 +835,57 @@ async def qa_publish_node(state: OfficeState) -> OfficeState:
     return state
 
 
+async def revise_dispatch_plan(
+    state: OfficeState,
+    feedback: str,
+) -> OfficeState:
+    """Handle multi-turn discussion between Founder and Master CEO before locking floors."""
+    new_state = copy.deepcopy(state)
+    ceo = new_state["ui_agents"]["ceo"]
+    style_kit = new_state.get("style_kit") or get_style_kit(new_state.get("style_kit_id"))
+    current_plan = new_state["artifacts"].get("project_plan.json", "{}")
+
+    revised_json, in_tok, out_tok = await asyncio.to_thread(
+        run_ceo_discuss_agent,
+        new_state["user_prompt"],
+        current_plan,
+        feedback,
+        ceo["current_model"],
+        ceo.get("thinking_level", "MINIMAL"),
+        new_state.get("mission_id"),
+        style_kit,
+    )
+    plan_dict = parse_json_safe(revised_json)
+    target_floors = resolve_target_floors(plan_dict, "discuss")
+    pipeline = resolve_pipeline(plan_dict, target_floors)
+
+    new_state["artifacts"]["project_plan.json"] = revised_json
+    new_state["target_floors"] = target_floors
+    new_state["pipeline"] = pipeline
+    new_state = track_usage(new_state, "ceo", in_tok, out_tok)
+    ceo["status"] = "WAITING_APPROVAL"
+    ceo["current_task"] = "Đã cập nhật Kế hoạch theo góp ý của bạn"
+    return new_state
+
+
+def queue_dev_task_from_plan(state: Dict[str, Any]) -> None:
+    """Create a Floor 2 Dev Studio backlog ticket when 'dev_floor' is approved in Master Dispatch."""
+    mission_id = str(state.get("mission_id") or "")
+    if not mission_id:
+        return
+    plan = parse_json_safe(state.get("artifacts", {}).get("project_plan.json", ""))
+    dev_brief = str(plan.get("dev_brief") or state.get("user_prompt") or "").strip()
+    if not dev_brief:
+        return
+    upsert_dev_task_db(
+        task_id=f"dev_{mission_id}",
+        mission_id=mission_id,
+        title=str(state.get("user_prompt") or "Nhiệm vụ từ Điều phối")[:120],
+        dev_brief=dev_brief,
+        status="QUEUED",
+    )
+
+
 def _hydrate_saved_mission_state(
     mission_id: str,
     ui_agents: Dict[str, Any],
@@ -719,6 +905,8 @@ def _hydrate_saved_mission_state(
         "style_kit_id": style_kit_id,
         "style_kit": style_kit,
         "control_mode": "strict",
+        "dispatch_mode": "discuss",
+        "target_floors": ["video_floor"],
         "pipeline": list(mission_meta.get("pipeline", CANONICAL_PIPELINE)),
         "artifacts": artifacts,
         "rnd_scratchpad": [],
@@ -742,6 +930,7 @@ async def run_mission_image_generation(
 ) -> None:
     from skills.browser_image_gen import generate_scenes_with_browser
     from skills.capcut_exporter import export_capcut_package, parse_storyboard_scenes
+    from skills.google_flow import generate_scenes_with_google_flow
     from skills.video_renderer import render_final_video
     from skills.watermark_remover import remove_watermarks_batch
 
@@ -763,11 +952,22 @@ async def run_mission_image_generation(
         artist["current_task"] = msg
         await send_json({"type": "STATE_UPDATE", "payload": build_ui_payload(state)})
 
-    await generate_scenes_with_browser(scenes, mission_dir, on_screenshot=_on_shot, on_status=_on_status)
+    flow_res = await generate_scenes_with_google_flow(
+        scenes,
+        mission_dir,
+        aspect_ratio=aspect_ratio,
+        on_screenshot=_on_shot,
+        on_status=_on_status,
+    )
+    flow_videos = flow_res.get("videos", [])
+    remaining_scenes = flow_res.get("remaining_scenes", [])
+    if remaining_scenes:
+        await generate_scenes_with_browser(remaining_scenes, mission_dir, on_screenshot=_on_shot, on_status=_on_status)
 
     artist["current_task"] = "Đang xóa watermark & cập nhật video..."
     await send_json({"type": "STATE_UPDATE", "payload": build_ui_payload(state)})
     clean_images = await asyncio.to_thread(remove_watermarks_batch, mission_dir, mission_dir)
+    visual_artifacts = [*flow_videos, *clean_images]
 
     raw_scenes = parse_storyboard_scenes(storyboard_json)
     await asyncio.to_thread(render_final_video, raw_scenes, mission_dir, aspect_ratio, True)
@@ -776,15 +976,15 @@ async def run_mission_image_generation(
     state["artifacts"]["subtitles.srt"] = srt_content
     state["artifacts"]["capcut_package_manifest.json"] = manifest_json
     artist["status"] = "IDLE"
-    artist["current_task"] = f"Hoàn tất {len(clean_images)} ảnh sạch"
-    artist["active_artifacts"] = [*clean_images, "subtitles.srt", "capcut_package_manifest.json"]
+    artist["current_task"] = f"Hoàn tất {len(flow_videos)} Flow Video + {len(clean_images)} ảnh sạch"
+    artist["active_artifacts"] = [*visual_artifacts, "subtitles.srt", "capcut_package_manifest.json"]
 
     upsert_mission_record(state, "COMPLETED")
     await send_json({"type": "STATE_UPDATE", "payload": build_ui_payload(state)})
     await send_json({
         "type": "MISSION_IMAGES_UPDATED",
         "mission_id": mission_id,
-        "files": clean_images,
+        "files": visual_artifacts,
         "artifacts": state["artifacts"],
     })
 
@@ -889,6 +1089,190 @@ async def run_mission_video_render(
     })
 
 
+async def run_mission_capcut_sync(
+    mission_id: str,
+    ui_agents: Dict[str, Any],
+    send_json,
+) -> None:
+    from skills.capcut_pc_sync import load_capcut_spec, save_capcut_spec, sync_mission_to_capcut_pc
+
+    state, style_kit, mission_dir = _hydrate_saved_mission_state(mission_id, ui_agents)
+    storyboard_json = state["artifacts"]["storyboard.json"]
+    aspect_ratio = str(style_kit.get("aspect_ratio", "9:16"))
+
+    producer = state["ui_agents"].get("capcut_producer")
+    if producer:
+        producer["status"] = "WORKING"
+        producer["current_task"] = "Đang đồng bộ cảnh, keyframes & nhạc sang CapCut PC..."
+        await send_json({"type": "STATE_UPDATE", "payload": build_ui_payload(state)})
+
+    spec = load_capcut_spec(mission_dir)
+    spec_json = save_capcut_spec(mission_dir, spec)
+    sync_res = await asyncio.to_thread(
+        sync_mission_to_capcut_pc,
+        mission_id,
+        mission_dir,
+        storyboard_json,
+        aspect_ratio,
+        spec,
+    )
+    status_json = json.dumps(sync_res, ensure_ascii=False, indent=2)
+    save_artifact_file("capcut_pc_status.json", status_json, mission_id=mission_id)
+    state["artifacts"]["capcut_edit_spec.json"] = spec_json
+    state["artifacts"]["capcut_pc_status.json"] = status_json
+
+    if producer:
+        producer["status"] = "IDLE"
+        producer["active_artifacts"] = ["capcut_pc_status.json", "capcut_edit_spec.json"]
+        producer["current_task"] = (
+            f"Đã đẩy {sync_res.get('project_name')} sang CapCut PC"
+            if sync_res.get("ok")
+            else sync_res.get("error", "Lỗi đồng bộ CapCut PC")
+        )
+
+    await send_json({
+        "type": "AGENT_SCREEN_UPDATE",
+        "agent_id": "capcut_producer",
+        "mode": "TERMINAL",
+        "content": (
+            f"$ capcut-pc --sync {sync_res.get('project_name', mission_id)}\n"
+            f"{status_json[:1000]}"
+        ),
+    })
+    upsert_mission_record(state, "COMPLETED")
+    await send_json({"type": "STATE_UPDATE", "payload": build_ui_payload(state)})
+    await send_json({
+        "type": "MISSION_IMAGES_UPDATED",
+        "mission_id": mission_id,
+        "files": ["capcut_pc_status.json"],
+        "artifacts": state["artifacts"],
+    })
+
+
+async def run_mission_capcut_instruction(
+    mission_id: str,
+    instruction: str,
+    ui_agents: Dict[str, Any],
+    send_json,
+) -> None:
+    from skills.capcut_exporter import parse_storyboard_scenes
+    from skills.capcut_pc_sync import load_capcut_spec, save_capcut_spec, sync_mission_to_capcut_pc
+
+    state, style_kit, mission_dir = _hydrate_saved_mission_state(mission_id, ui_agents)
+    storyboard_json = state["artifacts"]["storyboard.json"]
+    aspect_ratio = str(style_kit.get("aspect_ratio", "9:16"))
+    scenes = parse_storyboard_scenes(storyboard_json)
+
+    producer = state["ui_agents"].get("capcut_producer")
+    if not producer:
+        raise ValueError("Agent 'capcut_producer' not configured")
+
+    producer["status"] = "WORKING"
+    producer["current_task"] = "Đang áp dụng thay đổi animation / nhạc / phụ đề vào CapCut..."
+    await send_json({"type": "STATE_UPDATE", "payload": build_ui_payload(state)})
+    await send_json({
+        "type": "AGENT_SCREEN_UPDATE",
+        "agent_id": "capcut_producer",
+        "mode": "TERMINAL",
+        "content": f"$ capcut-pc --edit\n> {instruction}\n[Status] Translating instruction to keyframes & timeline...",
+    })
+
+    current_spec = load_capcut_spec(mission_dir)
+    updated_spec, summary_vi, in_tok, out_tok = await asyncio.to_thread(
+        run_capcut_instruction_agent,
+        instruction,
+        current_spec,
+        scenes,
+        producer["current_model"],
+        producer.get("thinking_level", "LOW"),
+        mission_id,
+    )
+    spec_json = save_capcut_spec(mission_dir, updated_spec)
+    state = track_usage(state, "capcut_producer", in_tok, out_tok)
+
+    sync_res = await asyncio.to_thread(
+        sync_mission_to_capcut_pc,
+        mission_id,
+        mission_dir,
+        storyboard_json,
+        aspect_ratio,
+        updated_spec,
+    )
+    status_json = json.dumps(sync_res, ensure_ascii=False, indent=2)
+    save_artifact_file("capcut_pc_status.json", status_json, mission_id=mission_id)
+
+    state["artifacts"]["capcut_edit_spec.json"] = spec_json
+    state["artifacts"]["capcut_pc_status.json"] = status_json
+    producer["status"] = "IDLE"
+    producer["active_artifacts"] = ["capcut_pc_status.json", "capcut_edit_spec.json"]
+    producer["current_task"] = summary_vi
+
+    await send_json({
+        "type": "AGENT_SCREEN_UPDATE",
+        "agent_id": "capcut_producer",
+        "mode": "TERMINAL",
+        "content": f"$ capcut-pc --updated ({in_tok + out_tok} tok)\n> {summary_vi}\n{status_json[:800]}",
+    })
+    upsert_mission_record(state, "COMPLETED")
+    await send_json({"type": "STATE_UPDATE", "payload": build_ui_payload(state)})
+    await send_json({
+        "type": "MISSION_IMAGES_UPDATED",
+        "mission_id": mission_id,
+        "files": ["capcut_pc_status.json"],
+        "artifacts": state["artifacts"],
+    })
+
+
+async def run_mission_capcut_approve(
+    mission_id: str,
+    ui_agents: Dict[str, Any],
+    send_json,
+) -> None:
+    from skills.capcut_pc_sync import load_capcut_spec, save_capcut_spec, sync_mission_to_capcut_pc
+
+    state, style_kit, mission_dir = _hydrate_saved_mission_state(mission_id, ui_agents)
+    storyboard_json = state["artifacts"]["storyboard.json"]
+    aspect_ratio = str(style_kit.get("aspect_ratio", "9:16"))
+
+    spec = load_capcut_spec(mission_dir)
+    spec["status"] = "APPROVED"
+    spec_json = save_capcut_spec(mission_dir, spec)
+    sync_res = await asyncio.to_thread(
+        sync_mission_to_capcut_pc,
+        mission_id,
+        mission_dir,
+        storyboard_json,
+        aspect_ratio,
+        spec,
+    )
+    sync_res["status"] = "APPROVED"
+    status_json = json.dumps(sync_res, ensure_ascii=False, indent=2)
+    save_artifact_file("capcut_pc_status.json", status_json, mission_id=mission_id)
+
+    state["artifacts"]["capcut_edit_spec.json"] = spec_json
+    state["artifacts"]["capcut_pc_status.json"] = status_json
+    producer = state["ui_agents"].get("capcut_producer")
+    if producer:
+        producer["status"] = "IDLE"
+        producer["active_artifacts"] = ["capcut_pc_status.json", "capcut_edit_spec.json"]
+        producer["current_task"] = f"Đã duyệt chốt bản CapCut cuối: {sync_res.get('project_name', mission_id)}"
+
+    await send_json({
+        "type": "AGENT_SCREEN_UPDATE",
+        "agent_id": "capcut_producer",
+        "mode": "TERMINAL",
+        "content": f"$ capcut-pc --approved\n> Đã duyệt chốt bản video cuối cho {sync_res.get('project_name')}",
+    })
+    upsert_mission_record(state, "COMPLETED")
+    await send_json({"type": "STATE_UPDATE", "payload": build_ui_payload(state)})
+    await send_json({
+        "type": "MISSION_IMAGES_UPDATED",
+        "mission_id": mission_id,
+        "files": ["capcut_pc_status.json"],
+        "artifacts": state["artifacts"],
+    })
+
+
 AGENT_PATCH_ARTIFACT_MAP = {
     "ceo": "project_plan.json",
     "trend_hunter": "market_brief.md",
@@ -918,9 +1302,14 @@ async def run_patch_agent_artifact(
     agent["current_task"] = "Đang sửa cục bộ theo yêu cầu..."
     await send_json({"type": "STATE_UPDATE", "payload": build_ui_payload(state)})
 
+    if agent_id == "capcut_producer":
+        await run_mission_capcut_instruction(mission_id, instruction, ui_agents, send_json)
+        return
+
     if agent_id == "visual_artist":
         from skills.browser_image_gen import generate_scenes_with_browser
         from skills.capcut_exporter import export_capcut_package, parse_storyboard_scenes
+        from skills.google_flow import generate_scenes_with_google_flow
         from skills.video_renderer import render_final_video
         from skills.watermark_remover import remove_watermarks_batch
 
@@ -929,16 +1318,34 @@ async def run_patch_agent_artifact(
         scene_num = int(target_scene or 1)
         matched = next((s for s in scenes if s["scene_number"] == scene_num), None)
         base_prompt = matched["visual_prompt"] if matched else ""
+        media_type = matched.get("media_type", "image") if matched else "image"
         patched_prompt = f"{base_prompt}. Adjustment: {instruction}".strip(". ")
 
         async def _on_shot(b64_jpg: str) -> None:
             await send_json({"type": "AGENT_SCREEN_UPDATE", "agent_id": "visual_artist", "mode": "IMAGE", "content": b64_jpg})
 
-        await generate_scenes_with_browser(
-            [{"scene_number": scene_num, "visual_prompt": patched_prompt}],
+        async def _on_status(msg: str) -> None:
+            agent["current_task"] = msg
+            await send_json({"type": "STATE_UPDATE", "payload": build_ui_payload(state)})
+
+        target_list = [{"scene_number": scene_num, "media_type": media_type, "visual_prompt": patched_prompt}]
+        flow_res = await generate_scenes_with_google_flow(
+            target_list,
             mission_dir,
+            aspect_ratio=aspect_ratio,
             on_screenshot=_on_shot,
+            on_status=_on_status,
         )
+        flow_videos = flow_res.get("videos", [])
+        remaining_scenes = flow_res.get("remaining_scenes", [])
+        if remaining_scenes:
+            await generate_scenes_with_browser(
+                remaining_scenes,
+                mission_dir,
+                on_screenshot=_on_shot,
+                on_status=_on_status,
+            )
+
         clean_images = await asyncio.to_thread(remove_watermarks_batch, mission_dir, mission_dir)
         raw_scenes = parse_storyboard_scenes(storyboard_json)
         await asyncio.to_thread(render_final_video, raw_scenes, mission_dir, aspect_ratio, True)
@@ -946,7 +1353,7 @@ async def run_patch_agent_artifact(
 
         state["artifacts"]["subtitles.srt"] = srt_content
         state["artifacts"]["capcut_package_manifest.json"] = manifest_json
-        agent["active_artifacts"] = [*clean_images, "subtitles.srt", "capcut_package_manifest.json"]
+        agent["active_artifacts"] = [*flow_videos, *clean_images, "subtitles.srt", "capcut_package_manifest.json"]
         agent["status"] = "IDLE"
         agent["current_task"] = f"Đã vẽ lại cảnh #{scene_num}"
         upsert_mission_record(state, "COMPLETED")
@@ -954,7 +1361,7 @@ async def run_patch_agent_artifact(
         await send_json({
             "type": "MISSION_IMAGES_UPDATED",
             "mission_id": mission_id,
-            "files": clean_images,
+            "files": [*flow_videos, *clean_images],
             "artifacts": state["artifacts"],
         })
         return
@@ -1004,6 +1411,15 @@ async def run_patch_agent_artifact(
 
 
 def route_after_ceo(state: OfficeState) -> str:
+    if state.get("dispatch_mode", "discuss") == "discuss":
+        return "dispatch_gate"
+    return get_next_step(state.get("pipeline", []), "ceo_dispatch") or "media_storyboard"
+
+
+def route_after_dispatch_gate(state: OfficeState) -> str:
+    target_floors = state.get("target_floors", ["video_floor"])
+    if "video_floor" not in target_floors:
+        return "dev_handoff"
     return get_next_step(state.get("pipeline", []), "ceo_dispatch") or "media_storyboard"
 
 
@@ -1014,11 +1430,14 @@ def route_after_rnd(state: OfficeState) -> str:
 def build_office_graph(checkpointer=None):
     workflow = StateGraph(OfficeState)
     workflow.add_node("ceo_dispatch", ceo_dispatch_node)
+    workflow.add_node("dispatch_gate", dispatch_gate_node)
+    workflow.add_node("dev_handoff", dev_handoff_node)
     workflow.add_node("rnd_research", rnd_research_node)
     workflow.add_node("strategy_gate", strategy_gate_node)
     workflow.add_node("media_storyboard", media_storyboard_node)
     workflow.add_node("parallel_production", parallel_production_node)
     workflow.add_node("video_assembly", video_assembly_node)
+    workflow.add_node("capcut_sync", capcut_sync_node)
     workflow.add_node("qa_publish", qa_publish_node)
 
     workflow.set_entry_point("ceo_dispatch")
@@ -1026,10 +1445,21 @@ def build_office_graph(checkpointer=None):
         "ceo_dispatch",
         route_after_ceo,
         {
+            "dispatch_gate": "dispatch_gate",
             "rnd_research": "rnd_research",
             "media_storyboard": "media_storyboard",
         },
     )
+    workflow.add_conditional_edges(
+        "dispatch_gate",
+        route_after_dispatch_gate,
+        {
+            "dev_handoff": "dev_handoff",
+            "rnd_research": "rnd_research",
+            "media_storyboard": "media_storyboard",
+        },
+    )
+    workflow.add_edge("dev_handoff", END)
     workflow.add_conditional_edges(
         "rnd_research",
         route_after_rnd,
@@ -1041,10 +1471,11 @@ def build_office_graph(checkpointer=None):
     workflow.add_edge("strategy_gate", "media_storyboard")
     workflow.add_edge("media_storyboard", "parallel_production")
     workflow.add_edge("parallel_production", "video_assembly")
-    workflow.add_edge("video_assembly", "qa_publish")
+    workflow.add_edge("video_assembly", "capcut_sync")
+    workflow.add_edge("capcut_sync", "qa_publish")
     workflow.add_edge("qa_publish", END)
 
     return workflow.compile(
         checkpointer=checkpointer or MemorySaver(),
-        interrupt_after=["strategy_gate", "media_storyboard"],
+        interrupt_after=["dispatch_gate", "strategy_gate", "media_storyboard"],
     )

@@ -60,9 +60,20 @@ export interface AgentState {
 }
 
 export type ControlMode = 'strict' | 'standard';
+export type DispatchMode = 'discuss' | 'direct_video';
+
+export interface DevTask {
+  task_id: string;
+  mission_id: string;
+  title: string;
+  dev_brief: string;
+  status: 'QUEUED' | 'IN_PROGRESS' | 'DONE' | string;
+  created_at: string;
+  updated_at?: string;
+}
 
 export interface PendingApproval {
-  gate_type?: 'STRATEGY' | 'STORYBOARD';
+  gate_type?: 'DISPATCH' | 'STRATEGY' | 'STORYBOARD';
   department: string;
   artifact: string;
   message: string;
@@ -116,10 +127,17 @@ export const AGENT_META: Record<string, AgentMetadata> = {
   },
   video_editor: {
     name: 'Biên tập Dựng',
-    role: 'Xuất CapCut Draft, SRT & render final_video.mp4',
+    role: 'Xuất SRT chuẩn nhịp & render bản xem nhanh MP4',
     color: '#059669',
     hairColor: '#4338ca',
     shirtColor: '#2563eb',
+  },
+  capcut_producer: {
+    name: 'Chuyên viên CapCut PC',
+    role: 'Kết nối thẳng com.lveditor.draft, gắn cảnh, animation & nhạc',
+    color: '#0d9488',
+    hairColor: '#0f172a',
+    shirtColor: '#0284c7',
   },
   qa_publisher: {
     name: 'QA & Đăng bài',

@@ -3,6 +3,8 @@ import {
   type AgentScreenFrame,
   type AgentState,
   type ControlMode,
+  type DevTask,
+  type DispatchMode,
   type PendingApproval,
   type StyleKit,
   type ThinkingLevel,
@@ -69,7 +71,17 @@ const INITIAL_AGENTS: Record<string, AgentState> = {
     current_model: 'ffmpeg-capcut-local',
     thinking_level: 'MINIMAL',
     context_tokens: 0,
-    current_task: 'Chờ dựng MP4 & CapCut',
+    current_task: 'Chờ dựng MP4 & SRT',
+    active_artifacts: [],
+  },
+  capcut_producer: {
+    zone: 'PUBLISH_CENTER',
+    target_zone: null,
+    status: 'IDLE',
+    current_model: 'gemini-4-hydrogen',
+    thinking_level: 'LOW',
+    context_tokens: 0,
+    current_task: 'Sẵn sàng đồng bộ CapCut PC',
     active_artifacts: [],
   },
   qa_publisher: {
@@ -95,6 +107,8 @@ export function useOfficeSocket(url: string) {
   const [isGeneratingImages, setIsGeneratingImages] = useState(false);
   const [isGeneratingVoice, setIsGeneratingVoice] = useState(false);
   const [isRenderingVideo, setIsRenderingVideo] = useState(false);
+  const [isSyncingCapCut, setIsSyncingCapCut] = useState(false);
+  const [isDiscussing, setIsDiscussing] = useState(false);
   const [imagesRefreshTick, setImagesRefreshTick] = useState(0);
   const [agentScreens, setAgentScreens] = useState<Record<string, AgentScreenFrame>>({});
   const [agents, setAgents] = useState<Record<string, AgentState>>(INITIAL_AGENTS);
@@ -108,6 +122,8 @@ export function useOfficeSocket(url: string) {
   const [styleKits, setStyleKits] = useState<StyleKit[]>([]);
   const [selectedStyleKitId, setSelectedStyleKitId] = useState<string>('tech_review_fast');
   const [controlMode, setControlMode] = useState<ControlMode>('strict');
+  const [dispatchMode, setDispatchMode] = useState<DispatchMode>('discuss');
+  const [devTasks, setDevTasks] = useState<DevTask[]>([]);
   const [voices, setVoices] = useState<VoiceOption[]>([
     { id: 'vi-VN-NamMinhNeural', label: 'Nam Minh (Nam, công nghệ/tin tức)' },
     { id: 'vi-VN-HoaiMyNeural', label: 'Hoài My (Nữ, truyền cảm/bán hàng)' },
@@ -119,8 +135,8 @@ export function useOfficeSocket(url: string) {
   });
   const [pendingApproval, setPendingApproval] = useState<PendingApproval | null>(null);
   const [logs, setLogs] = useState<string[]>([
-    '[Hệ thống] Khởi tạo Xưởng Sản Xuất Video AI thành công.',
-    '[Kiểm soát] Đang bật chế độ Duyệt từng bước (Strict Gate).',
+    '[Hệ thống] Khởi tạo Văn phòng 2 Tầng thành công.',
+    '[Điều phối] Sẵn sàng lập kế hoạch & bàn luận chốt tuyến trước khi giao xuống Tầng.',
   ]);
 
   const [availableModels, setAvailableModels] = useState<string[]>([
@@ -150,38 +166,69 @@ export function useOfficeSocket(url: string) {
         }
       })
       .catch(() => {});
+
+    fetch('http://localhost:8000/api/dev-tasks')
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data?.dev_tasks)) setDevTasks(data.dev_tasks);
+      })
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
-    const ws = new WebSocket(url);
+    let disposed = false;
+    let reconnectTimer: number | undefined;
 
-    ws.onopen = () => {
-      setConnected(true);
-      setLogs((prev) => [...prev.slice(-18), '[WebSocket] Đã kết nối máy chủ điều phối LangGraph.']);
-    };
+    const connect = () => {
+      if (disposed) return;
+      const ws = new WebSocket(url);
 
-    ws.onerror = () => {
-      setLogs((prev) => [
-        ...prev.slice(-18),
-        '[Lỗi WebSocket] Không thể kết nối tới ws://localhost:8000. Hãy kiểm tra backend đã chạy chưa.',
-      ]);
-    };
+      ws.onopen = () => {
+        if (disposed) {
+          ws.close();
+          return;
+        }
+        setConnected(true);
+        setLogs((prev) => [...prev.slice(-18), '[WebSocket] Đã kết nối máy chủ điều phối LangGraph.']);
+      };
 
-    ws.onclose = () => {
-      setConnected(false);
-      setLogs((prev) => [...prev.slice(-18), '[WebSocket] Mất kết nối tới máy chủ backend.']);
-    };
+      ws.onerror = () => {
+        setLogs((prev) => [
+          ...prev.slice(-18),
+          '[Lỗi WebSocket] Không thể kết nối tới ws://localhost:8000. Đang thử kết nối lại...',
+        ]);
+      };
 
-    ws.onmessage = (event) => {
-      const msg = JSON.parse(event.data);
-
-      if (msg.type === 'ERROR') {
+      ws.onclose = () => {
+        setConnected(false);
         setIsGeneratingImages(false);
         setIsGeneratingVoice(false);
         setIsRenderingVideo(false);
-        setLogs((prev) => [...prev.slice(-18), `[Lỗi Backend] ${msg.message}`]);
-        return;
-      }
+        setIsSyncingCapCut(false);
+        setIsDiscussing(false);
+        setImagesRefreshTick((t) => t + 1);
+        if (!disposed) {
+          setLogs((prev) => [
+            ...prev.slice(-18),
+            '[WebSocket] Mất kết nối tới backend (có thể server vừa tự reload). Tự kết nối lại sau 1.5s...',
+          ]);
+          reconnectTimer = window.setTimeout(connect, 1500);
+        }
+      };
+
+      ws.onmessage = (event) => {
+        const msg = JSON.parse(event.data);
+
+        if (msg.type === 'ERROR') {
+          setIsGeneratingImages(false);
+          setIsGeneratingVoice(false);
+          setIsRenderingVideo(false);
+          setIsSyncingCapCut(false);
+          setIsDiscussing(false);
+          setImagesRefreshTick((t) => t + 1);
+          setLogs((prev) => [...prev.slice(-18), `[Lỗi Backend] ${msg.message}`]);
+          return;
+        }
 
       if (msg.type === 'AGENT_SCREEN_UPDATE' && msg.agent_id) {
         setAgentScreens((prev) => ({
@@ -199,6 +246,7 @@ export function useOfficeSocket(url: string) {
         setIsGeneratingImages(false);
         setIsGeneratingVoice(false);
         setIsRenderingVideo(false);
+        setIsSyncingCapCut(false);
         setImagesRefreshTick((t) => t + 1);
         setHasNewArtifacts(true);
         if (msg.mission_id === missionIdRef.current && msg.artifacts) {
@@ -229,6 +277,7 @@ export function useOfficeSocket(url: string) {
         });
         if (Array.isArray(msg.style_kits) && msg.style_kits.length > 0) setStyleKits(msg.style_kits);
         if (Array.isArray(msg.voices) && msg.voices.length > 0) setVoices(msg.voices);
+        if (Array.isArray(msg.dev_tasks)) setDevTasks(msg.dev_tasks);
         if (msg.ledger) {
           setLedger({
             all_time_tokens: msg.ledger.all_time_tokens || 0,
@@ -261,6 +310,7 @@ export function useOfficeSocket(url: string) {
       }
 
       if (msg.type === 'STATE_UPDATE') {
+        setIsDiscussing(false);
         const p = msg.payload;
         if (p.mission_id) {
           missionIdRef.current = p.mission_id;
@@ -269,6 +319,12 @@ export function useOfficeSocket(url: string) {
         if (p.style_kit_id) setSelectedStyleKitId(p.style_kit_id);
         if (p.control_mode === 'strict' || p.control_mode === 'standard') {
           setControlMode(p.control_mode);
+        }
+        if (p.dispatch_mode === 'discuss' || p.dispatch_mode === 'direct_video') {
+          setDispatchMode(p.dispatch_mode);
+        }
+        if (Array.isArray(p.dev_tasks)) {
+          setDevTasks(p.dev_tasks);
         }
         setAgents(p.ui_agents);
         setArtifacts(p.artifacts || {});
@@ -305,7 +361,7 @@ export function useOfficeSocket(url: string) {
           setImagesRefreshTick((t) => t + 1);
           setLogs((prev) => [
             ...prev.slice(-18),
-            '[Hoàn tất] Đã xuất Voice, Ảnh sạch, CapCut Draft, MP4 & Hồ sơ QA SEO!',
+            '[Hoàn tất] Nhiệm vụ đã hoàn thành & cập nhật vào kho lưu trữ!',
           ]);
         } else if (!isMissionComplete) {
           missionCompletedRef.current = false;
@@ -313,42 +369,92 @@ export function useOfficeSocket(url: string) {
         if (p.artifacts && (p.artifacts['subtitles.srt'] || p.artifacts['publish_package.md'])) {
           setHasNewArtifacts(true);
         }
+        }
+      };
+
+      wsRef.current = ws;
+    };
+
+    const handlePageShow = () => {
+      if (!disposed && (!wsRef.current || wsRef.current.readyState === WebSocket.CLOSED)) {
+        connect();
       }
     };
 
-    wsRef.current = ws;
-    return () => ws.close();
+    connect();
+    window.addEventListener('pageshow', handlePageShow);
+
+    return () => {
+      disposed = true;
+      window.removeEventListener('pageshow', handlePageShow);
+      if (reconnectTimer) window.clearTimeout(reconnectTimer);
+      wsRef.current?.close();
+    };
   }, [url]);
 
-  const startMission = (prompt: string, styleKitId?: string) => {
+  const startMission = (prompt: string, styleKitId?: string, overrideDispatchMode?: DispatchMode) => {
     if (!wsRef.current || wsRef.current.readyState !== WebSocket.OPEN || !prompt.trim()) return;
     missionCompletedRef.current = false;
     const kitId = styleKitId || selectedStyleKitId;
-    setLogs((prev) => [...prev.slice(-18), `[Điều phối AI] Giao việc (${controlMode} • ${kitId}): "${prompt}"`]);
+    const dMode = overrideDispatchMode || dispatchMode;
+    setLogs((prev) => [
+      ...prev.slice(-18),
+      `[Tổng Điều Phối] Tiếp nhận yêu cầu (${dMode === 'discuss' ? 'Lập kế hoạch & Bàn luận' : 'Thẳng Tầng 1'}): "${prompt}"`,
+    ]);
     wsRef.current.send(
       JSON.stringify({
         action: 'START_MISSION',
         prompt,
         style_kit_id: kitId,
         control_mode: controlMode,
+        dispatch_mode: dMode,
       })
     );
   };
 
-  const approveAndResume = (editedArtifacts: Record<string, string>, ttsVoice?: string) => {
+  const discussDispatch = (feedback: string) => {
+    if (!wsRef.current || wsRef.current.readyState !== WebSocket.OPEN || !feedback.trim()) return;
+    setIsDiscussing(true);
+    setLogs((prev) => [...prev.slice(-18), `[Bàn luận Điều phối] "${feedback}"`]);
+    wsRef.current.send(
+      JSON.stringify({
+        action: 'DISCUSS_DISPATCH',
+        feedback: feedback.trim(),
+      })
+    );
+  };
+
+  const approveAndResume = (
+    editedArtifacts: Record<string, string>,
+    ttsVoice?: string,
+    targetFloors?: string[]
+  ) => {
     if (!wsRef.current || wsRef.current.readyState !== WebSocket.OPEN) return;
     missionCompletedRef.current = false;
     setLogs((prev) => [
       ...prev.slice(-18),
-      '[Giám đốc] Đã phê duyệt & cho phép dây chuyền đi tiếp.',
+      '[Chủ tịch] Đã chốt kế hoạch & cho phép triển khai xuống Tầng.',
     ]);
     wsRef.current.send(
       JSON.stringify({
         action: 'APPROVE_AND_RESUME',
         edited_artifacts: editedArtifacts,
         tts_voice: ttsVoice,
+        target_floors: targetFloors,
       })
     );
+  };
+
+  const updateDevTaskStatus = async (taskId: string, status: string) => {
+    const res = await fetch(`http://localhost:8000/api/dev-tasks/${encodeURIComponent(taskId)}/status`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status }),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data?.dev_tasks)) setDevTasks(data.dev_tasks);
+    }
   };
 
   const updateAgentConfig = (
@@ -402,6 +508,33 @@ export function useOfficeSocket(url: string) {
     wsRef.current.send(JSON.stringify({ action: 'RENDER_MISSION_VIDEO', mission_id: targetMissionId }));
   };
 
+  const syncToCapCut = (targetMissionId: string) => {
+    if (!wsRef.current || wsRef.current.readyState !== WebSocket.OPEN || !targetMissionId) return;
+    setIsSyncingCapCut(true);
+    setLogs((prev) => [...prev.slice(-18), `[Chuyên viên CapCut PC] Đang đồng bộ dự án ${targetMissionId} sang com.lveditor.draft...`]);
+    wsRef.current.send(JSON.stringify({ action: 'SYNC_TO_CAPCUT', mission_id: targetMissionId }));
+  };
+
+  const updateCapCutProject = (targetMissionId: string, instruction: string) => {
+    if (!wsRef.current || wsRef.current.readyState !== WebSocket.OPEN || !targetMissionId || !instruction.trim()) return;
+    setIsSyncingCapCut(true);
+    setLogs((prev) => [...prev.slice(-18), `[Chuyên viên CapCut PC] Áp dụng chỉnh sửa: "${instruction}"`]);
+    wsRef.current.send(
+      JSON.stringify({
+        action: 'UPDATE_CAPCUT_PROJECT',
+        mission_id: targetMissionId,
+        instruction: instruction.trim(),
+      })
+    );
+  };
+
+  const approveCapCutFinal = (targetMissionId: string) => {
+    if (!wsRef.current || wsRef.current.readyState !== WebSocket.OPEN || !targetMissionId) return;
+    setIsSyncingCapCut(true);
+    setLogs((prev) => [...prev.slice(-18), `[Chuyên viên CapCut PC] Chốt duyệt bản video cuối cho ${targetMissionId}.`]);
+    wsRef.current.send(JSON.stringify({ action: 'APPROVE_CAPCUT_FINAL', mission_id: targetMissionId }));
+  };
+
   const patchAgentArtifact = (
     targetMissionId: string,
     agentId: string,
@@ -444,12 +577,17 @@ export function useOfficeSocket(url: string) {
     isGeneratingImages,
     isGeneratingVoice,
     isRenderingVideo,
+    isSyncingCapCut,
+    isDiscussing,
     imagesRefreshTick,
     agentScreens,
     clearNewArtifacts,
     generateMissionImages,
     generateMissionVoice,
     renderMissionVideo,
+    syncToCapCut,
+    updateCapCutProject,
+    approveCapCutFinal,
     patchAgentArtifact,
     agents,
     artifacts,
@@ -465,12 +603,17 @@ export function useOfficeSocket(url: string) {
     setSelectedStyleKitId,
     controlMode,
     setControlMode,
+    dispatchMode,
+    setDispatchMode,
+    devTasks,
+    updateDevTaskStatus,
     saveStyleKit,
     voices,
     pendingApproval,
     logs,
     availableModels,
     startMission,
+    discussDispatch,
     approveAndResume,
     updateAgentConfig,
   };
